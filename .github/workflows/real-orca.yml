@@ -1,0 +1,78 @@
+name: real Orca test
+
+# Started by hand only. The panel in a real, fresh Orca on a macOS runner: see test/real/run.mjs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real-orca:
+    name: the panel in a real Orca on macOS
+    # A standard runner: free for a public repository. Larger runners are billed even there.
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      ORCA_VERSION: 1.4.321
+      # The digest GitHub shows for that release's file.
+      ORCA_DMG_SHA256: 515555c394bc5871660bbb1abd57d8169a5a8c4998f98a1535f43d24178490b9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: About this machine
+        run: |
+          mkdir -p "$RUNNER_TEMP/real-orca/frames" "$RUNNER_TEMP/real-orca/logs"
+          { sw_vers; uname -m; node --version; system_profiler SPDisplaysDataType; } | tee "$RUNNER_TEMP/real-orca/machine.txt"
+      - name: Install Orca from its official release
+        timeout-minutes: 5
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o orca.dmg \
+            "https://github.com/stablyai/orca/releases/download/v$ORCA_VERSION/orca-macos-arm64.dmg"
+          echo "$ORCA_DMG_SHA256  orca.dmg" | shasum -a 256 -c -
+          hdiutil attach orca.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg"
+          ditto "$RUNNER_TEMP/dmg/Orca.app" /Applications/Orca.app
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          codesign --verify --deep --strict /Applications/Orca.app
+          { codesign -dvv /Applications/Orca.app; spctl -a -vv -t exec /Applications/Orca.app || true; } 2>&1 |
+            tee real-orca/signature.txt
+      - name: Build the input helper
+        timeout-minutes: 4
+        # Without it the second ways still run.
+        continue-on-error: true
+        run: swiftc -O -o "$RUNNER_TEMP/input" test/real/input.swift
+      - name: Drive the real Orca
+        timeout-minutes: 16
+        run: |
+          frames="$RUNNER_TEMP/real-orca/frames"
+          # A picture every two seconds, to watch afterwards what led up to a failure.
+          ( while :; do screencapture -x -t jpg "$frames/$(date +%H%M%S).jpg" || true; sleep 2; done ) &
+          recorder=$!
+          trap 'kill "$recorder" 2>/dev/null || true' EXIT
+          node test/real/run.mjs
+      - name: Collect logs
+        if: always()
+        timeout-minutes: 3
+        run: |
+          out="$RUNNER_TEMP/real-orca/logs"
+          mkdir -p "$out"
+          if [ -d "$HOME/Library/Application Support/orca" ]; then
+            # Log files only: the data folder also holds tokens of this run.
+            find "$HOME/Library/Application Support/orca" -name '*.log' -size -5M -exec cp {} "$out/" \; || true
+          fi
+          log show --last 20m --style compact \
+            --predicate 'subsystem == "com.apple.TCC" AND (eventMessage CONTAINS[c] "orca" OR eventMessage CONTAINS[c] "osascript" OR eventMessage CONTAINS[c] "input")' |
+            tail -n 500 > "$out/permissions.log" || true
+          cp "$HOME/Library/Logs/DiagnosticReports/"*Orca* "$out/" 2>/dev/null || true
+          find "$HOME/deban-test" -type f -name 'pasted-*.txt' -exec cp {} "$out/" \; 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-orca
+          path: ${{ runner.temp }}/real-orca
+          retention-days: 14

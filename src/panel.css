@@ -1,0 +1,103 @@
+/* Colors are Orca's frame variables; the fallbacks are its default light and dark values. */
+:root, html.light {
+  color-scheme: light;
+  --bg: var(--orca-background, #fff);
+  --fg: var(--orca-foreground, #0a0a0a);
+  --card: var(--orca-card, #fff);
+  --hover: var(--orca-muted, #f5f5f5);
+  --soft: var(--orca-muted-foreground, #696969);
+  --border: var(--orca-border, #e5e5e5);
+  --field: var(--orca-input, #e5e5e5);
+  --primary: var(--orca-primary, #171717);
+  --on-primary: var(--orca-primary-foreground, #fafafa);
+  --ring: var(--orca-ring, #a1a1a1);
+  --warn: #8a5a00;
+}
+html.dark {
+  color-scheme: dark;
+  --bg: var(--orca-background, #0a0a0a);
+  --fg: var(--orca-foreground, #f0f0f0);
+  --card: var(--orca-card, #171717);
+  --hover: var(--orca-muted, #262626);
+  --soft: var(--orca-muted-foreground, #acacac);
+  --border: var(--orca-border, rgb(255 255 255 / 0.07));
+  --field: var(--orca-input, rgb(255 255 255 / 0.15));
+  --primary: var(--orca-primary, #e5e5e5);
+  --on-primary: var(--orca-primary-foreground, #171717);
+  --ring: var(--orca-ring, #a1a1a1);
+  --warn: #fde68a;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
+body { font: 13px/1.5 var(--orca-font-sans, system-ui, sans-serif); min-height: 100vh; }
+body.dragging { outline: 2px dashed var(--ring); outline-offset: -4px; }
+#app { padding: 10px 12px 24px; }
+.view { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+h1 { font-size: 14px; margin: 0; }
+h2 { font-size: 12px; font-weight: 600; color: var(--soft); margin: 8px 0 0; }
+p { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+button, input, textarea { font: inherit; color: inherit; }
+button {
+  max-width: 100%;
+  border: 1px solid var(--field);
+  border-radius: 8px;
+  background: transparent;
+  padding: 4px 10px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+button:hover { background: var(--hover); }
+button.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
+button.primary:hover { opacity: 0.9; }
+button.link { align-self: flex-start; border: 0; padding: 0; text-align: left; text-decoration: underline; color: var(--soft); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+input[type='file'] { display: none; }
+input[type='search'], textarea {
+  width: 100%;
+  border: 1px solid var(--field);
+  border-radius: 8px;
+  background: transparent;
+  padding: 6px 9px;
+}
+textarea { min-height: 45vh; resize: vertical; line-height: 1.55; }
+.check { display: flex; align-items: flex-start; gap: 6px; }
+.check input { margin: 3px 0 0; }
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  border-color: transparent;
+  padding: 6px 8px;
+  text-align: left;
+  /* Rows off screen are not laid out, which keeps hundreds of meetings quick. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48px;
+}
+.name { font-weight: 500; }
+.meta, .snippet, .muted { color: var(--soft); font-size: 12px; }
+.text { white-space: pre-wrap; }
+.snippet, .where { max-width: 100%; }
+.where { font-weight: 600; }
+.note { color: var(--warn); }
+.other { margin-bottom: 8px; }
+.bullet, .todo { position: relative; padding-left: 14px; }
+.bullet::before { content: '·'; position: absolute; left: 3px; font-weight: 700; }
+.todo::before { content: '☐'; position: absolute; left: 0; }
+.todo.done::before { content: '☑'; }
+.entry { padding: 2px 0; content-visibility: auto; contain-intrinsic-size: auto 40px; }
+.time { color: var(--soft); font: 11px var(--orca-font-mono, ui-monospace, monospace); }
+.translation { color: var(--soft); border-left: 2px solid var(--border); padding-left: 8px; }
+.hit { background: var(--hover); border-radius: 4px; }
+mark { background: rgb(250 204 21 / 0.35); color: inherit; }
+summary { cursor: pointer; }
+.card { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 6px 4px 10px; }
+.card > p { padding: 0 8px; }
+.warn { border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: 8px; padding: 6px 9px; color: var(--warn); font-size: 12px; }
+.problems { margin-top: 4px; max-height: 240px; overflow: auto; }
+.problems li { margin-bottom: 6px; color: var(--fg); }
+.address { user-select: all; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[hidden] { display: none !important; }

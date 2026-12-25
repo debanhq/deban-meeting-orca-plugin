@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "deban-meeting",
+  "name": "Deban Meeting",
+  "version": "0.1.0",
+  "description": "Read and search the Markdown files that Deban Meeting exports, and copy a task draft made from one meeting.",
+  "author": {
+    "name": "Deban",
+    "url": "https://deban.app"
+  },
+  "repository": "https://github.com/debanhq/deban-meeting-orca-plugin",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "sandboxed-ui",
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {
+        "id": "meetings",
+        "title": "Deban Meeting",
+        "icon": "book",
+        "entry": "panel/index.html",
+        "whenHidden": "keep"
+      }
+    ]
+  }
+}

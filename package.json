@@ -1,0 +1,15 @@
+{
+  "name": "deban-meeting-orca-plugin",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "panel": "node dev/serve.mjs --open",
+    "test": "node --test test/unit/*.test.mjs",
+    "test:browser": "node test/browser/run.mjs"
+  }
+}
