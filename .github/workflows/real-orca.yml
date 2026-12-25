@@ -3,20 +3,27 @@ name: real Orca test
 # Started by hand only. The panel in a real, fresh Orca on a macOS runner: see test/real/run.mjs.
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        # Standard runners only, which are free for a public repository.
+        description: macOS runner
+        type: choice
+        options: [macos-15, macos-26, macos-15-intel]
+        default: macos-15
 
 permissions:
   contents: read
 
 jobs:
   real-orca:
-    name: the panel in a real Orca on macOS
-    # A standard runner: free for a public repository. Larger runners are billed even there.
-    runs-on: macos-15
+    name: the panel in a real Orca on ${{ inputs.runner }}
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 25
     env:
       ORCA_VERSION: 1.4.321
-      # The digest GitHub shows for that release's file.
-      ORCA_DMG_SHA256: 515555c394bc5871660bbb1abd57d8169a5a8c4998f98a1535f43d24178490b9
+      # The digests GitHub shows for that release's two files.
+      ORCA_ARM64_SHA256: 515555c394bc5871660bbb1abd57d8169a5a8c4998f98a1535f43d24178490b9
+      ORCA_X64_SHA256: f400f8074b177b0bbdba19c98ccb0df4b645ada98561318cdc2f2486f94e1591
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,9 +39,13 @@ jobs:
         timeout-minutes: 5
         run: |
           cd "$RUNNER_TEMP"
+          case "$(uname -m)" in
+            arm64) arch=arm64 digest="$ORCA_ARM64_SHA256" ;;
+            *) arch=x64 digest="$ORCA_X64_SHA256" ;;
+          esac
           curl -fsSL --retry 3 -o orca.dmg \
-            "https://github.com/stablyai/orca/releases/download/v$ORCA_VERSION/orca-macos-arm64.dmg"
-          echo "$ORCA_DMG_SHA256  orca.dmg" | shasum -a 256 -c -
+            "https://github.com/stablyai/orca/releases/download/v$ORCA_VERSION/orca-macos-$arch.dmg"
+          echo "$digest  orca.dmg" | shasum -a 256 -c -
           hdiutil attach orca.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg"
           ditto "$RUNNER_TEMP/dmg/Orca.app" /Applications/Orca.app
           hdiutil detach "$RUNNER_TEMP/dmg"
