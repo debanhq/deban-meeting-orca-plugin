@@ -1,5 +1,3 @@
-Still being tested. Please do not install it yet.
-
 # Deban Meeting panel for Orca
 
 A small [Orca](https://github.com/stablyai/orca) plugin that adds one sidebar panel. It reads the
@@ -44,6 +42,10 @@ includes subfolders. Hidden files are skipped. Only files recognised as Deban Me
 listed. The panel names every other file, and every file it could not read, with the reason.
 
 The panel never learns where the files are on your disk, and it never writes to them.
+
+On macOS, the button that confirms a folder says **Upload**. It is the button of the system's folder
+window, not something the panel wrote. Nothing is uploaded: the panel has no network access, and
+choosing a folder does not send your files off your computer.
 
 ## Files you have edited
 
@@ -144,7 +146,11 @@ folder, and choose that folder in the panel.
 - Orca's browser client: the panel follows its restrictions but has not been tried there. In the
   stand-in for it, choosing a folder or files works and dropping files works, but a dropped folder
   cannot be opened; the panel says so.
-- Automated tests run in Chrome with a stand-in for Orca. See the next section.
+- When Orca has an update to offer, its notice can cover the **Copy draft** button. Close the notice.
+- Tried in a real Orca: on 2026-12-26, in Orca 1.4.321 on a GitHub-hosted Intel Mac, choosing a folder,
+  dragging in files and a folder, switching to another sidebar tab and back, and copying the draft all
+  worked. A real Orca on Apple silicon, Windows or Linux has not been tried.
+- The unit and browser tests run without Orca, in Chrome with a stand-in for it. See the next section.
 
 ## Work on it
 
@@ -159,8 +165,8 @@ npm run test:browser   # drives the panel in headless Chrome
 
 `npm run panel` also writes a folder of invented meetings and prints where, so that you have something
 to choose. `dev/serve.mjs` uses the content security policy and sandbox attributes that Orca 1.4.321
-sets. It is not Orca. The workflow `real Orca test`, started by hand, tries choosing a folder,
-dragging in, switching sidebar tabs and copying in a real Orca on a macOS runner (`test/real/`).
+sets. It is not Orca. The four steps under Limits were tried in a real one by the workflow
+`real Orca test`, which is started by hand and runs `test/real/` on a macOS runner.
 
 ## License
 
