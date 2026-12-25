@@ -184,9 +184,25 @@ async function protocolClick(cdp, expression) {
   }
 }
 
-// Clicks with the real mouse, and only if that does nothing, through the protocol. Says which worked.
-async function click(cdp, expression, done, what) {
+// A newer version of Orca and the tour of a first start put notices over the window, the sidebar
+// included. A person closes them, and so does the test, with the mouse.
+const NOTICE = '[aria-label="Dismiss update"], [aria-label="Dismiss tip"], [data-contextual-tour-dismiss]'
+async function closeNotices() {
+  const next = `[...document.querySelectorAll(${JSON.stringify(NOTICE)})].find((e) => e.getBoundingClientRect().width > 0)`
+  for (let i = 0; i < 6 && (await main.evaluate(`Boolean(${next})`)); i++) {
+    const label = await main.evaluate(`(${next}).getAttribute("aria-label")`)
+    front('Orca')
+    await realClick(main, next)
+    await wait(800)
+    log('closed a notice of Orca:', label)
+  }
+}
+
+// Clicks with the real mouse. Only a step that prepares another may then go through the protocol: in
+// the four checks (`onlyReal`) a click that does nothing is a failure.
+async function click(cdp, expression, done, what, { onlyReal = false } = {}) {
   try {
+    await closeNotices()
     front('Orca')
     await realClick(cdp, expression)
     await waitFor(what, done, 6000)
@@ -194,6 +210,7 @@ async function click(cdp, expression, done, what) {
   } catch (error) {
     log(`real click did not do "${what}":`, error.message)
     shot(`real-click-failed-${what.replace(/\W+/g, '-')}`)
+    if (onlyReal) throw new Error(`the real click did not do "${what}": ${error.message}`)
   }
   await protocolClick(cdp, expression)
   await waitFor(what, done, 8000)
@@ -428,7 +445,7 @@ async function chooseFolder() {
   const want = await expected(filesUnder(CHOSEN), WORK)
   const passed = await attempt('1 choose folder', 'real', 'a click opens the macOS dialog, and the folder picked there is read', async () => {
     const sheet = () => helper('ax', 'Orca').some((row) => row.AXRole === 'AXSheet' || row.AXSubrole === 'AXDialog')
-    const how = await click(guest, query('#choose-folder'), sheet, 'open the folder dialog').catch((error) => {
+    const how = await click(guest, query('#choose-folder'), sheet, 'open the folder dialog', { onlyReal: true }).catch((error) => {
       log(error.message)
       return 'the accessibility tree showed no dialog, typed the path anyway'
     })
@@ -478,6 +495,7 @@ async function dragIn() {
   const dropPoint = () => inGuest('({ x: window.innerWidth / 2, y: Math.min(window.innerHeight / 2, 400) })')
   const passed = await attempt('2 drag in', 'real', 'two files and a folder dragged from the Finder arrive in the panel and are read', async () => {
     for (let i = 0; i < 3 && (await exists(guest, '#back')); i++) await protocolClick(guest, query('#back'))
+    await closeNotices()
     const to = await screenPoint(guest, await dropPoint())
     await watchDrops()
     osa(`tell application "Finder"
@@ -531,16 +549,8 @@ async function switchTab() {
     ifPossible(() => front('Orca'))
     await realClick(guest, query('#draft-text')).catch((error) => log('click into the draft:', error.message))
     await inGuest('(() => { const a = document.querySelector("#draft-text"); a.focus(); a.setSelectionRange(a.value.length, a.value.length) })()')
-    let typing = 'typed on the keyboard'
-    try {
-      typeText(MARK)
-      await waitFor('the typed words', async () => (await draftValue()).includes(MARK), 5000)
-    } catch (error) {
-      log(error.message)
-      await guest.send('Input.insertText', { text: MARK })
-      await waitFor('the inserted words', async () => (await draftValue()).includes(MARK), 5000)
-      typing = 'inserted through the protocol (typing did not arrive)'
-    }
+    typeText(MARK)
+    await waitFor('the typed words', async () => (await draftValue()).includes(MARK), 5000)
     const edited = await draftValue()
     await inGuest('window.__alive = true')
     const panelId = guest.target.id
@@ -549,10 +559,10 @@ async function switchTab() {
     const items = await main.evaluate('[...document.querySelectorAll("[data-activity-item-id]")].map((e) => e.dataset.activityItemId + " " + (e.getAttribute("aria-label") ?? ""))')
     log('sidebar tabs', items)
     const surface = '[data-plugin-panel-surface]'
-    const away = await click(main, query('[data-activity-item-id="explorer"]'), async () => !(await exists(main, surface)), 'show the explorer tab')
+    const away = await click(main, query('[data-activity-item-id="explorer"]'), async () => !(await exists(main, surface)), 'show the explorer tab', { onlyReal: true })
     await wait(2000)
     shot('other-tab')
-    const back = await click(main, query(`[data-activity-plugin-key="${pluginKey}"]`), () => exists(main, surface), 'show the plugin tab')
+    const back = await click(main, query(`[data-activity-plugin-key="${pluginKey}"]`), () => exists(main, surface), 'show the plugin tab', { onlyReal: true })
     await wait(1500)
     await attachGuest()
     if (guest.target.id !== panelId || !(await inGuest('window.__alive === true'))) throw new Error('the panel was loaded again')
@@ -563,7 +573,7 @@ async function switchTab() {
     if (!sameList(await titles(), before)) throw new Error(`the list changed: ${JSON.stringify(await titles())}`)
     await openDraft()
     if ((await draftValue()) !== edited) throw new Error('the edit was lost on the way back from the list')
-    return `${typing}; away by ${away}, back by ${back}; same page, same ${before.length} meetings, same draft of ${edited.length} characters`
+    return `typed on the keyboard; away by ${away}, back by ${back}; same page, same ${before.length} meetings, same draft of ${edited.length} characters`
   })
 }
 
@@ -575,17 +585,27 @@ async function copyAndPaste() {
     while (at < draft.length && got[at] === draft[at]) at++
     return `differs at ${at}: ${got.length} characters for ${draft.length}; ${JSON.stringify(got.slice(at, at + 60))}`
   }
-  await attempt('4 copy', 'real', 'the Copy button puts the whole draft on the macOS clipboard', async () => {
+  const copy = async (press) => {
     await openDraft()
     draft = await draftValue()
     sh('pbcopy', [], { input: 'nothing was copied' })
-    const how = await click(guest, query('#copy'), () => sh('pbpaste', [], { quiet: true }).stdout !== 'nothing was copied', 'copy the draft')
+    const how = await press(() => sh('pbpaste', [], { quiet: true }).stdout !== 'nothing was copied')
     const got = sh('pbpaste', [], { quiet: true }).stdout
     writeFileSync(join(OUT, 'clipboard.txt'), got)
     writeFileSync(join(OUT, 'draft.txt'), draft)
     if (difference(got)) throw new Error(difference(got))
     return `${how}; ${got.length} characters, identical; the panel says: ${await inGuest('document.querySelector("#copied").textContent')}`
-  })
+  }
+  const copied = await attempt('4 copy', 'real', 'a real click on Copy puts the whole draft on the macOS clipboard', () =>
+    copy((done) => click(guest, query('#copy'), done, 'copy the draft', { onlyReal: true })))
+  if (!copied) {
+    await attempt('4 copy', 'second way', "the panel's copy code works in real Orca; NOT that a person's click reaches the button", () =>
+      copy(async (done) => {
+        await protocolClick(guest, query('#copy'))
+        await waitFor('the draft on the clipboard', done, 8000)
+        return 'protocol click'
+      }))
+  }
 
   await attempt('4 paste', 'into TextEdit', 'what was copied pastes unchanged into another app', async () => {
     const file = join(WORK, 'pasted-textedit.txt')
@@ -614,6 +634,8 @@ async function copyAndPaste() {
       await waitFor('a terminal', () => main.evaluate(`Boolean(${screen})`), 20_000)
       await wait(4000)
     }
+    await closeNotices()
+    front('Orca')
     await realClick(main, screen)
     await wait(500)
     typeText(`cat > ${file}`)
