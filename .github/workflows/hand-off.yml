@@ -1,0 +1,108 @@
+name: hand-off in a real Orca
+
+# Started by hand: push a branch named like release-*-checks, or run it from the Actions page once
+# it is on the default branch. Installs the official Orca on a fresh Mac and a fresh Windows machine and
+# drives the panel from an invented file to a written record and a started stand-in agent. No account
+# is signed in anywhere. See test/real/handoff.mjs.
+on:
+  push:
+    branches: ['release-*-checks']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ORCA_VERSION: 1.4.323
+  # The digests GitHub shows for that release's two files.
+  ORCA_MAC_SHA256: aa072d447a09902302131b0892d41777ef106bbc479599e4dc3bf1c29f6ef4e6
+  ORCA_WINDOWS_SHA256: eb0bcb801d48458f4be079677072821d0cc90f09254e61c173cec2a11f188b15
+
+jobs:
+  macos:
+    name: macOS on Intel
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - name: Note when the job started
+        run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Orca from its official release, and the stand-in agent
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 --max-time 240 -o orca.dmg \
+            "https://github.com/stablyai/orca/releases/download/v$ORCA_VERSION/orca-macos-x64.dmg"
+          echo "$ORCA_MAC_SHA256  orca.dmg" | shasum -a 256 -c -
+          hdiutil attach orca.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" >/dev/null
+          ditto "$RUNNER_TEMP/dmg/Orca.app" /Applications/Orca.app
+          hdiutil detach "$RUNNER_TEMP/dmg" >/dev/null
+          codesign --verify --deep --strict /Applications/Orca.app
+          sed "1s|.*|#!$(command -v node)|" "$GITHUB_WORKSPACE/test/real/fake-claude.js" | sudo tee /usr/local/bin/claude >/dev/null
+          sudo chmod 755 /usr/local/bin/claude
+          claude --version
+      - name: The hand-off
+        timeout-minutes: 12
+        run: node test/real/handoff.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hand-off-macos
+          path: ${{ runner.temp }}/handoff
+          retention-days: 7
+
+  windows:
+    name: Windows
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Note when the job started
+        shell: bash
+        run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Check files out with the line ends they have
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Orca from its official release, and the stand-in agent
+        timeout-minutes: 6
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          Set-Location $env:RUNNER_TEMP
+          curl.exe -fsSL --retry 3 --max-time 240 -o orca-setup.exe "https://github.com/stablyai/orca/releases/download/v$env:ORCA_VERSION/orca-windows-setup.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'the download failed' }
+          if ((Get-FileHash orca-setup.exe -Algorithm SHA256).Hash -ne $env:ORCA_WINDOWS_SHA256) { throw 'not the released file' }
+          $setup = Start-Process -FilePath .\orca-setup.exe -ArgumentList '/S' -PassThru
+          if (-not $setup.WaitForExit(180000)) { $setup.Kill(); throw 'the installer did not finish' }
+          # An installer may start what it installed; the test starts it itself.
+          Start-Sleep 3
+          Get-Process Orca -ErrorAction SilentlyContinue | Stop-Process -Force
+          # The stand-in, found on PATH the way an npm-installed Claude Code is: claude.cmd running Node.
+          $agent = Join-Path $env:RUNNER_TEMP 'agent'
+          New-Item -ItemType Directory -Force $agent | Out-Null
+          Copy-Item (Join-Path $env:GITHUB_WORKSPACE 'test\real\fake-claude.js') $agent
+          $node = (Get-Command node).Source
+          Set-Content -Encoding ascii (Join-Path $agent 'claude.cmd') "@`"$node`" `"%~dp0fake-claude.js`" %*"
+          Add-Content $env:GITHUB_PATH $agent
+          [Environment]::SetEnvironmentVariable('Path', "$agent;" + [Environment]::GetEnvironmentVariable('Path', 'User'), 'User')
+          & (Join-Path $agent 'claude.cmd') --version
+      - name: The hand-off
+        timeout-minutes: 12
+        run: node test/real/handoff.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hand-off-windows
+          path: ${{ runner.temp }}/handoff
+          retention-days: 7
