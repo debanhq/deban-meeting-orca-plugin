@@ -1,5 +1,6 @@
 // The one promise of the importer, checked over thousands of made-up files that mix every shape it
 // knows with broken ones: every line that carries words is in the result, or is named in a note.
+import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -143,11 +144,25 @@ for (const [kind, make] of [['vtt', () => cueFile(true)], ['srt', () => cueFile(
 // Sample transcripts of many shapes, broken ones among them.
 const FIXTURES = new URL('../fixtures/transcripts/', import.meta.url)
 const EXPECTED = new URL('../fixtures/transcripts-expected.json', import.meta.url)
+// Samples whose bytes hold zeros (UTF-16, a stray NUL) are kept as text and encoded here: the plugin
+// directory refuses a release with such files in it.
+const ENCODED = new URL('../fixtures/transcripts-encoded.json', import.meta.url)
+
+function samples() {
+  const bytes = new Map(readdirSync(FIXTURES).map((file) => [file, readFileSync(new URL(encodeURIComponent(file), FIXTURES))]))
+  for (const [file, { encoding, text, sha256 }] of Object.entries(JSON.parse(readFileSync(ENCODED, 'utf8')))) {
+    const encoded = Buffer.from(text, encoding === 'utf-8' ? 'utf8' : 'utf16le')
+    if (encoding === 'utf-16be') encoded.swap16()
+    assert.equal(createHash('sha256').update(encoded).digest('hex'), sha256, `${file} is not the sample it was`)
+    bytes.set(file, encoded)
+  }
+  return [...bytes].sort(([a], [b]) => (a < b ? -1 : 1))
+}
 
 test('the sample transcripts read as expected', () => {
   const got = {}
-  for (const file of readdirSync(FIXTURES).sort()) {
-    const decoded = decodeBytes(new Uint8Array(readFileSync(new URL(encodeURIComponent(file), FIXTURES))))
+  for (const [file, bytes] of samples()) {
+    const decoded = decodeBytes(new Uint8Array(bytes))
     if (decoded.reason) {
       got[file] = { refused: decoded.reason }
       continue

@@ -1,0 +1,27 @@
+{
+ "07-utf16le.srt": {
+  "encoding": "utf-16le",
+  "text": "\ufeff1\r\n00:00:01,000 --> 00:00:02,000\r\n张伟: 预算通过了吗？\r\n\r\n2\r\n00:00:03,000 --> 00:00:04,000\r\n山田: はい、通りました。\r\n\r\n3\r\n00:00:05,000 --> 00:00:06,000\r\n张伟: 好 👍\r\n",
+  "sha256": "608d5aaa92be7843a7912f4808e8fe1ec56bcbf395d3988865c363e31d446886"
+ },
+ "08-utf16be-nobom.txt": {
+  "encoding": "utf-16be",
+  "text": "张伟: 预算通过了吗？\n山田: はい、通りました。\n",
+  "sha256": "a74c427ebea4b16690980dfeadfdbd932dc1acd9165100ac8a0b56cd2d080731"
+ },
+ "08b-utf16le-nobom.srt": {
+  "encoding": "utf-16le",
+  "text": "1\n00:00:01,000 --> 00:00:02,000\nAlice: hello there\n",
+  "sha256": "aa476fcfebfcaad7568922bbbaa1c932468d6cd1f187815d44d46384d91ea050"
+ },
+ "n16-names.txt": {
+  "encoding": "utf-16be",
+  "text": "\ufeffLee, Ann: morning\r\nTanaka (PM: Tokyo): おはよう\r\nACME: Sales: quote please\r\nLee, Ann: again\r\nTanaka (PM: Tokyo): 二回目\r\nACME: Sales: thanks\r\nhttps://x.y: not a person\r\nhttps://x.y: still not\r\n10:30: standup\r\n10:30: retro\r\n",
+  "sha256": "4f3531b4b94c357e73009c3a43facee1fa3b7ea5d46105d98acf62d796e603d7"
+ },
+ "u-srt-nobom-ascii-nul.srt": {
+  "encoding": "utf-8",
+  "text": "1\n00:00:01,000 --> 00:00:02,000\nAnn: a\u0000b\n",
+  "sha256": "0e7de3cc076874c144a5e87e280cb16850b7bb6a614dda40d46aff8847f9a81c"
+ }
+}
