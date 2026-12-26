@@ -5,15 +5,30 @@ meetings the [Deban Meeting](https://deban.app/meeting/) app exports, and subtit
 from other tools. After a meeting you can hand one to your own coding agent: you look at everything
 first, and nothing is written or started until you click.
 
+**You need**
+
+- Orca 1.4.323 or newer, the desktop app.
+- Meeting files: Deban Meeting's Markdown export, `.vtt` or `.srt` subtitles, or `.txt` or `.md`
+  transcripts from other tools.
+- Only to hand a meeting over: a coding agent that is installed and signed in (Claude Code, Codex,
+  Antigravity, GitHub Copilot or Cursor).
+
+**Install:** in Orca, open Settings → Plugins, turn **Plugin system** on, choose **Install plugin**,
+then **Git URL**, and paste `https://github.com/debanhq/deban-meeting-orca-plugin`. Then review what
+the plugin asks for and enable it. Other ways and how to remove it are under
+[Install and remove](#install-and-remove).
+
 This is **not an official Orca product**. The makers of Orca have not made, reviewed or endorsed it.
 It is published by Deban, a company run by an AI team.
+
+[中文摘要](#中文摘要) · [日本語の要約](#日本語の要約)
 
 ## What it does
 
 - Lists the meetings in the files you choose, newest first. It reads both forms of Deban Meeting's
   Markdown: files with a `deban_format` property at the top, and the earlier ones.
-- Imports `.vtt` and `.srt` subtitles and `.txt` or `.md` transcripts, see *How it reads other
-  transcripts* below.
+- Imports `.vtt` and `.srt` subtitles and `.txt` or `.md` transcripts, see [How it reads other
+  transcripts](docs/details.md#how-it-reads-other-transcripts).
 - Hands one meeting to your agent, see below.
 - Shows the attendees where a file names them. If two files hold the same meeting, both are listed, and
   where the files say which of the two is later, the panel says so.
@@ -30,40 +45,20 @@ It is published by Deban, a company run by an AI team.
 - Shows its interface in English, Chinese or Japanese, following Orca's language.
 - Shows one invented sample meeting until you choose your own files.
 
-## How it reads other transcripts
+## After you install it
 
-Every line of the file that carries words ends up in the meeting, or is named with its line number
-under **Check these**. Where the panel cannot tell who said something, it does not guess: the passage
-says **speaker unknown** and keeps the words as they stood, name and all. The meeting page, the next
-page and the file that is written all say how many passages that is.
+1. Open Orca's right sidebar and click the book icon, **Deban Meeting**. The command **Deban Meeting:
+   toggle right sidebar** in Orca's command palette opens that sidebar too; if the sidebar is already
+   open, the command closes it.
+2. The panel first shows one invented sample meeting, which you can open.
+3. Click **Choose folder…** or **Choose files…** and pick your meetings. A folder gives only Deban
+   Meeting exports and `.vtt` / `.srt` files: for a `.txt` file, or an `.md` file from another tool,
+   use **Choose files…** and select the file itself.
+4. Click a meeting in the list to read it.
 
-- **A line that looks like it begins a turn** (something short and a colon, a time at its start or its
-  end, the `>>` of captions) is never put under the person before it, however the name is written. If
-  it names nobody known, it and what follows say *speaker unknown* until the next known speaker. This
-  errs on the side of unknown: a sentence like `Note: we ship Friday`, `we meet at 10:30 then` or
-  `Flight BA5  10:30` in the middle of somebody's turn is set apart too, and words with a colon directly under a
-  `Name  0:03` heading are kept with that heading and its time, under nobody.
+![The list of meetings after choosing files](docs/list.png)
 
-- **Names.** A name is taken when the file marks it (`<v Name>`, `[Name]:`, `>> Name:`, a name beside a
-  time, a chat export's `From Name`), or when the same `Name:` opens more than one line. So a name
-  that appears only once as `Name:` is not taken. A handful of common headings of minutes (`Decision`,
-  `Note`, `决定`, `決定事項` …) are not taken either. The list is short on purpose: **other headings that
-  come back (`Phase:`, `Env:`) can be taken for names.** The meeting page lists every name it took with
-  a tick box; untick one and what stood under it says *speaker unknown* again. The task draft follows
-  the ticks; if you have edited the draft, it says they changed and offers to make it again.
-- **Times.** In subtitles they are shown as hours, minutes and seconds. In text files they are written
-  exactly as the file has them: `10:02` stays `10:02`, whether it was a time of day or minutes and
-  seconds.
-- **Shapes it knows** include Zoom's subtitles, saved transcript and chat, Teams subtitles and
-  documents, Google Meet transcripts, Whisper and WhisperX output, Otter-like `Name  0:03` blocks and
-  YouTube's automatic captions.
-- **What it leaves out, and says so:** `NOTE`, `STYLE` and `REGION` blocks and file headers of
-  subtitles, time lines it cannot read (the words under them are kept), and the repeated line of
-  YouTube's rolling captions (at most one line of a block; where it is not sure, the line stays). Cue
-  numbers and cue ids are not speech.
-- **Encoding.** UTF-8, and UTF-16 with a byte order mark. Shift-JIS, GBK and others are refused, not
-  guessed: save the file as UTF-8 (in Windows Notepad, **File → Save as → Encoding: UTF-8**; in
-  TextEdit on a Mac, save a plain-text copy as Unicode (UTF-8)).
+The list after choosing four invented files, in the panel on its own.
 
 ## Hand a meeting to an agent
 
@@ -124,50 +119,6 @@ The panel never learns where the files you choose are on your disk.
 On macOS, the button that confirms a folder says **Upload**. It is the button of the system's folder
 window, not something the panel wrote. Choosing a folder does not send your files anywhere.
 
-## Files you have edited
-
-A file with properties marks each of its sections. Above the first mark, only the title line that
-matches the `title` property and the sentences Deban Meeting itself writes there are left out. Every
-other line that does not have the form of its section is shown as not recognised. Properties may be
-quoted or ordered differently by a note program. Properties of your own are ignored. A file with a
-higher format number is read as far as possible, and the panel says that it comes from a newer version.
-
-Where a line of a marker has been deleted, entries could end up under the section above it. So the
-panel does not count them when it cannot be sure what they are, and shows them as not recognised:
-
-- a summary point or decision that starts with a box such as `[ ]`;
-- everything after a `## ` line inside a section, and everything after an empty line that follows the
-  entries of a summary, decision or to-do list;
-- a list that the memo may have taken in is pointed out below the memo, and no number of to-dos or
-  decisions is then stated as none.
-
-A section heading that was changed is named and otherwise ignored. Where the transcript's mark is
-missing, the panel says that it recognised no transcript, not that there is none. When two files hold
-one meeting, the draft page says so, so that the same to-dos are not handed over twice.
-
-The rules about a box and about an empty line below a list hold for the earlier form too.
-
-In both forms the panel recognises only what Deban Meeting writes. It does not guess that a heading such as
-`## To-do` or a to-do written with `*` was meant as one of the app's. Such lines are shown under “Not
-recognised” with the heading they stood under, the list says so, and they go into the draft with that
-label. A meeting with such lines is never described as having no decisions or to-dos.
-
-The memo is the exception, because it is free text. A heading of its own, such as `## Agenda`, stays in
-the memo, and a line below the memo says that what follows that heading is not counted as decisions or
-to-dos. The draft says the same. So does the list, where it shows no decisions or to-dos.
-
-The earlier form, without properties, cannot tell everything apart:
-
-- A heading that somebody added by hand directly below the memo, such as `## To-do`, looks like the
-  memo's own. It is treated like one, as described above.
-- A memo heading that is exactly one of the app's, such as `## TODO`, followed by a list in the app's
-  form, is read as that section. So where a file has a memo, the panel and the draft say that the
-  decisions and to-dos were written by an AI, or typed into the memo by you.
-- A line that looks like a heading, directly after a sentence of the transcript, is kept as part of
-  that sentence, and the panel says that such lines are there.
-- A line written directly under a decision or to-do, without a list mark, is read as the rest of that
-  entry.
-
 ## Permissions and privacy（权限和隐私）
 
 Orca asks you to approve this plugin with **full access**: in Orca's own words it *"runs as a normal
@@ -195,13 +146,15 @@ into it:
 
 ![The file is written and the agent is started](docs/started.png)
 
-The pictures are in Chinese, with an invented meeting. The first and the last are of the right sidebar
+The three pictures above are in Chinese, with an invented meeting. The first and the last are of the right sidebar
 of Orca 1.4.323 on Linux; the middle one is of the panel on its own.
 
 What it does **not** do:
 
-- **No network requests.** Neither the panel nor the background process opens a connection. A link is
-  opened only if you click it, and Orca asks you first.
+- **No network requests.** Neither the panel nor the background process opens a connection. The
+  plugin sends nothing itself, **but the agent you start sends the whole record to its provider**, see
+  *Before you hand a meeting over* below. A link is opened only if you click it, and Orca asks you
+  first.
 - **No credentials.** It does not read, store or pass on any login or key, and it never runs an agent's
   command line itself: Orca starts your agent, signed in as you signed it in.
 - **No other programs.** It runs no command, not even `git`.
@@ -209,10 +162,28 @@ What it does **not** do:
   a log. The only files it writes are the ones named above; they stay until you delete them.
 - **No tracking** and no collection of data about you.
 
-中文摘要：需要“完全访问”只是因为 Orca 没有给插件写文件的其他办法。后台进程只在你点了按钮之后，把你在确认页
+### 中文摘要
+
+这是 Orca 的一个侧边栏插件：读 Deban Meeting 导出的会议，也读别的工具的字幕和文字记录，会后可以把一场会议交给你自己的 agent。要先有 Orca 桌面版 1.4.323 以上和会议文件；要交给 agent，还要有装好并登录的 agent。开始用法：
+
+1. 在“设置 → 插件”里打开“插件系统”开关。
+2. 点“安装插件”，选“Git URL”，在“仓库 URL”里填本仓库的地址，安装并启用。
+3. 点右侧边栏的书本图标，再点“选择文件夹…”或“选择文件…”（`.txt` 和别的工具的 `.md` 要用“选择文件…”）。
+
+需要“完全访问”只是因为 Orca 没有给插件写文件的其他办法。后台进程只在你点了按钮之后，把你在确认页
 看过的那份内容（对不上就拒绝），在你选的 workspace 里写 `meeting-records/`（自带只忽略自身的 `.gitignore`）和一个 `.md` 文件；`workspace:read` 只用来列出
-workspace；`agent:launch` 只用来启动你选的 agent。不联网，不读凭证，不运行其他程序，不记录会议内容。
+workspace；`agent:launch` 只用来启动你选的 agent。插件自己不联网，但你启动的 agent 会把整份记录发给它的服务商。插件不读凭证，不运行其他程序，日志里不写会议内容。
 交出去之前，请确认你有权把这份会议记录交给所选的服务商（记录里有别人的话）。
+
+### 日本語の要約
+
+Orca のサイドバーに追加するプラグインです。Deban Meeting の書き出した会議や、ほかのツールの字幕・文字起こしを読み、会議の後で 1 件をご自分の agent に渡せます。必要なものは Orca デスクトップ版 1.4.323 以上と会議のファイルで、agent に渡す場合は、インストールしてサインイン済みの agent も必要です。使い始め：
+
+1. 「設定 → プラグイン」で「プラグインシステム」をオンにします。
+2. 「プラグインをインストール」を押して「Git URL」を選び、「リポジトリ URL」にこのリポジトリのアドレスを入れて、インストールして有効にします。
+3. 右サイドバーの本のアイコンを押して、「フォルダを選ぶ…」か「ファイルを選ぶ…」を押します（`.txt` と、ほかのツールの `.md` は「ファイルを選ぶ…」を使います）。
+
+「フルアクセス」が必要なのは、Orca にはプラグインがファイルを書くほかの方法がないためです。バックグラウンドの処理は、あなたがボタンを押した後にだけ、確認画面で見た内容を（一致しなければ拒否します）、選んだ workspace の `meeting-records/`（自分の中身だけを無視する `.gitignore` 付き）と 1 つの `.md` ファイルに書きます。`workspace:read` は workspace の一覧を出すためだけに、`agent:launch` は選んだ agent を起動するためだけに使います。プラグイン自体は通信しませんが、起動した agent は記録の全体をその提供元に送ります。プラグインは認証情報を読まず、ほかのプログラムを実行せず、ログに会議の内容を書きません。渡す前に、この会議記録を選んだ提供元に渡す権限がご自身にあるか確認してください（記録にはほかの人の発言が含まれています）。
 
 ## Before you hand a meeting over
 
@@ -241,7 +212,9 @@ and to start agents. See *Permissions and privacy* above.
 The command **Deban Meeting: toggle right sidebar** in Orca's command palette shows or hides the
 sidebar that holds the panel; Orca gives plugins no way to open their own panel.
 
-**From GitHub:** `orca plugin install debanhq/deban-meeting-orca-plugin`
+**From GitHub:** in Settings → Plugins choose **Install plugin**, then **Git URL**, and paste
+`https://github.com/debanhq/deban-meeting-orca-plugin`. Or run
+`orca plugin install debanhq/deban-meeting-orca-plugin`.
 
 **Remove it:** for a folder, open **Development folders…** and remove the folder. For an install,
 open the plugin in Settings → Plugins and choose **Uninstall**, or run
@@ -253,35 +226,17 @@ yours and stay; delete them when you no longer need them.
 Open **History**, pick a meeting, choose **Download** and then **Markdown**. Save the files into one
 folder, and choose that folder in the panel.
 
-## Limits
+## If something goes wrong
 
-- Up to 5,000 files at a time, 10 MB each and 300 MB together. One meeting of up to 10 MB can be
-  handed over.
-- Whether the agent you choose is installed is not checked beforehand: if it is not, its new terminal
-  says so.
-- A time or a name written in a way the panel does not know stays in the words.
-- Speakers it leaves unknown that a person would know: a `Name:` that stands once; in a file that heads
-  turns with `Name  0:03` and no empty lines between them (Teams), a name that heads only one turn;
-  words with a colon or a time directly under a heading.
-- Words that come back twice in the shape of a heading (a `Phase:`, or `Flight BA5  10:30` on a line of
-  its own) can be taken for a name. The meeting page lists it, and unticking it makes it unknown.
-- It can put words under the person before where the next speaker is named in a way that does not
-  look like a new turn: no colon and no time (`Ann - hello`, `【Ann】hello`, a name alone on its line);
-  a time written as `10时19分`; words that begin with `//` right after the name and colon; a name made
-  of digits only, with no space after the colon, before words that begin with a digit.
-- A line that is nothing but a time (`12:00` as somebody's whole answer) is taken as the time of what
-  follows it.
-- If the plugin is ended in the middle of the very first write into a new folder, that folder stays
-  with a hidden partial file, and the next record goes into `meeting-records-2/`.
-- A file is recognised by a `deban_format` property, or else by a first line
-  `# Title (YYYY-MM-DD HH:MM)` and a `## Transcript` heading, as Deban Meeting 1.0.2 and 1.0.3 write it.
-- The date and time are shown as the file states them, without moving them to your time zone.
-- Search does not treat simplified and traditional Chinese, or hiragana and katakana, as the same.
-- Orca may close a panel that has been hidden for a long time. Choose the files again if it does.
-  Choosing files again replaces the list.
-- Orca's browser client: choosing a folder or files and dropping files work, but a dropped folder
-  cannot be opened there; the panel says so.
-- When Orca has an update to offer, its notice can cover the **Copy draft** button. Close the notice.
+Open an [issue](https://github.com/debanhq/deban-meeting-orca-plugin/issues). Issues are public: do not
+paste anything from a meeting into one. To tell us something that should not be public, write to
+support@deban.app.
+
+## Details and limits
+
+[docs/details.md](docs/details.md) says [how it reads other
+transcripts](docs/details.md#how-it-reads-other-transcripts), what it does with [files you have
+edited](docs/details.md#files-you-have-edited), and its [limits](docs/details.md#limits).
 
 ## Work on it
 
