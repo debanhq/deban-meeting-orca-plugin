@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "deban-meeting",
   "name": "Deban Meeting",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Read a meeting from Deban Meeting or a subtitle file, then hand it to your own coding agent: you look at everything first.",
   "author": {
     "name": "Deban",
@@ -11,6 +11,23 @@
   },
   "repository": "https://github.com/debanhq/deban-meeting-orca-plugin",
   "license": "MIT",
+  "screenshots": [
+    {
+      "path": "docs/listing/list.png",
+      "alt": "The panel after choosing files: four invented meetings, newest first, under the Choose folder and Choose files buttons",
+      "caption": "Choose your meeting files and they are listed, newest first"
+    },
+    {
+      "path": "docs/listing/confirm.png",
+      "alt": "The page shown before anything is written: the workspace, the agent, the warnings and the text of the file",
+      "caption": "Check what will be written before anything is written"
+    },
+    {
+      "path": "docs/listing/started.png",
+      "alt": "The page after the click: where the file was written and the one sentence the agent was started with",
+      "caption": "The file is written and the agent you chose is started"
+    }
+  ],
   "engines": {
     "orca": ">=1.4.323"
   },
