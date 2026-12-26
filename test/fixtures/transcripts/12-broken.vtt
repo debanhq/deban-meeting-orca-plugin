@@ -1,0 +1,26 @@
+WEBVTT
+
+00:00:01.000 --> 00:00:02.000
+
+00:00:03.000 --> 00:00:04.000
+Ann: after an empty cue
+
+00:00:05.000 --> 00:00:06.000
+Ann: no blank line before the next
+00:00:07.000 --> 00:00:08.000
+Ben: right after
+
+cue-4
+00:00:09.000 --> 00:00:10.000
+Ben: text with a blank line inside
+
+second paragraph of the same cue
+
+00:00:11.000 --> 00:00:12.000
+Ann: NOTE this is speech
+NOTE
+
+00:00:13.000 --> 00:00:14.000
+Ben: last full
+
+00:00:15.000 --> 00:0

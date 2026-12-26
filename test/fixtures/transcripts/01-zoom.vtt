@@ -1,0 +1,42 @@
+WEBVTT
+
+1
+00:00:03.210 --> 00:00:06.450
+田中 太郎: おはようございます。では始めます。
+
+2
+00:00:07.000 --> 00:00:09.500
+John Smith: Let's start: the agenda is short.
+
+3
+00:00:10.000 --> 00:00:12.000
+王小明: 我们先看上线时间：周五还是下周一？
+
+4
+00:00:13.000 --> 00:00:15.000
+Tanaka (PM: Tokyo): 金曜日でお願いします。
+
+5
+00:00:16.000 --> 00:00:18.000
+John Smith: Note: the API key rotates at 3:00 pm.
+
+6
+00:00:19.000 --> 00:00:21.000
+王小明: 好的
+
+7
+00:00:22.000 --> 00:00:24.000
+决定：周五上线。
+
+8
+00:00:25.000 --> 00:00:27.000
+TODO: update the README
+
+9
+00:00:28.000 --> 00:00:30.000
+Dr. Lee, Ph.D. - Legal/Compliance Team (APAC Region Office): We need a review first.
+
+10
+00:00:31.000 --> 00:00:33.000
+John Smith: see https://example.com/a:b for details
+

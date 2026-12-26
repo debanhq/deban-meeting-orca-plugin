@@ -20,10 +20,10 @@ jobs:
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 25
     env:
-      ORCA_VERSION: 1.4.321
+      ORCA_VERSION: 1.4.323
       # The digests GitHub shows for that release's two files.
-      ORCA_ARM64_SHA256: 515555c394bc5871660bbb1abd57d8169a5a8c4998f98a1535f43d24178490b9
-      ORCA_X64_SHA256: f400f8074b177b0bbdba19c98ccb0df4b645ada98561318cdc2f2486f94e1591
+      ORCA_ARM64_SHA256: a03737e0ac312e60bd3048ea1b7e3bf30f49256a965c7ae2962379a0fce900be
+      ORCA_X64_SHA256: aa072d447a09902302131b0892d41777ef106bbc479599e4dc3bf1c29f6ef4e6
     steps:
       - uses: actions/checkout@v4
         with:

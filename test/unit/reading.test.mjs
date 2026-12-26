@@ -15,8 +15,8 @@ function entry(path, content, extra = {}) {
 
 test('names why a file cannot be read', () => {
   assert.deepEqual(decodeBytes(new Uint8Array()), { reason: 'empty' })
-  assert.deepEqual(decodeBytes(new Uint8Array([0x43, 0xe9, 0x21])), { reason: 'encoding' })
-  assert.deepEqual(decodeBytes(new Uint8Array([0x41, 0, 0x42])), { reason: 'binary' })
+  assert.deepEqual(decodeBytes(new Uint8Array([0x43, 0xe9, 0x21])), { reason: 'encoding', line: 1 })
+  assert.deepEqual(decodeBytes(new Uint8Array([0x41, 0, 0x42])), { reason: 'binary', line: 1 })
   assert.deepEqual(decodeBytes(new Uint8Array([0xef, 0xbb, 0xbf, 0x41])), { text: 'A' })
   assert.deepEqual(decodeBytes(new Uint8Array([0xff, 0xfe, 0x41, 0])), { text: 'A' })
 })

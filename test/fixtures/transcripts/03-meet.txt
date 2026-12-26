@@ -1,0 +1,19 @@
+Weekly sync (2026-12-20 10:00 GMT+9) - Transcript
+Attendees
+Alice Chen, Bob Li, 鈴木 一郎
+Transcript
+
+00:00:00
+
+Alice Chen: Hello everyone, can you hear me?
+Bob Li: Yes.
+鈴木 一郎: はい、聞こえます。
+
+00:05:00
+
+Alice Chen: Next item.
+Bob Li: I will write the migration script by Tuesday.
+And I will test it on staging.
+鈴木 一郎：全角コロンで書かれた発言です。
+
+Meeting ended after 00:09:12

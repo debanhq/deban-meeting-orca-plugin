@@ -1,0 +1,10 @@
+09:01:10 From Ann Lee to Everyone:
+	morning
+09:01:42 From Ben Wu to Everyone:
+	https://example.com/spec
+	please read
+09:02:00 From Ann Lee to Ben Wu(Direct Message):
+	don't share the salary sheet
+09:02:30	 From  Carol Diaz : ok
+09:03:00 From Ben Wu To Everyone:
+	Reacted to "morning" with 👍

@@ -1,0 +1,8 @@
+[Ann Lee] 10:02:03
+We should cut scope.
+
+[Ben Wu] 10:02:40
+Agreed, drop the export feature.
+
+10:03:00	 From  Carol : link is in the doc
+10:03:10	 From  Dan  To  Everyone:	ok

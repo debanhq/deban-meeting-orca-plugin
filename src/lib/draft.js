@@ -44,7 +44,10 @@ export const hasTranscript = (meeting) => meeting.transcript.length > 0 || unrea
 /** The transcript as it goes into the draft, or '' when the meeting has none. */
 export function transcriptBlock(meeting, t) {
   const lines = meeting.transcript.map((entry) => {
-    const head = entry.speaker ? `[${entry.time}] ${entry.speaker}: ` : ''
+    // An imported file may give a time without a name, or a name without a time. Where it gives no
+    // name the line says so, so that it is not read as the person above still speaking.
+    const speaker = entry.speaker || (meeting.imported ? t('recNoSpeaker') : '')
+    const head = `${entry.time ? `[${entry.time}] ` : ''}${speaker ? `${speaker}: ` : ''}`
     const translation = entry.translation ? `\n  > ${entry.translation.replace(/\n/g, '\n  > ')}` : ''
     return head + indent(entry.text) + translation
   })
@@ -113,7 +116,8 @@ function otherBlock({ heading, lines, maybeMemo }, t) {
 }
 
 export function buildDraft(meeting, { includeTranscript, t }) {
-  const date = `${meeting.date}${meeting.dateOk ? '' : t('badDate')}`
+  // A subtitle or text file says no date.
+  const date = meeting.date ? `${meeting.date}${meeting.dateOk ? '' : t('badDate')}` : t('unknownDate')
   const record = [`${field(t('dTitle'), meeting.title || t('untitled'))}\n${field(t('dDate'), date)}`]
   if (meeting.newer) record.push(t('dNewer'))
   if (meeting.memo) record.push(`${t('dMemo')}\n${meeting.memo}`)

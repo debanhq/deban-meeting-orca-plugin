@@ -2,8 +2,10 @@ name: checks
 
 on:
   push:
-    branches: [main]
+    # A release branch is checked when it is pushed, before it is merged.
+    branches: [main, 'release-*', '!release-*-checks']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,9 +30,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      ORCA_VERSION: 1.4.321
+      ORCA_VERSION: 1.4.323
       # From latest-linux.yml of that release.
-      ORCA_DEB_SHA512: kJtM3qxZuRs6W6VhBAG2lqaaKWlEdXraz+mBrPZQp3W6QGntB3TP7fSfGGP5NLZQQCklMFmhSYYuMpvw1khSFQ==
+      ORCA_DEB_SHA512: hmrZGI3HhPNFQPqa77T+13bQsuE5a/l0kOmbtsC84CnzqHnrn+4LPx1sfs/4/lsXQ+akZ8xNTke7u+nv2bawXQ==
     steps:
       - uses: actions/checkout@v4
       - name: Install Orca's command line from its official release

@@ -1,0 +1,24 @@
+Design review (2026-12-21 15:00 GMT+9) - Transcript
+Attendees
+Alice Chen, Bob Li, Dana
+Transcript
+
+00:00:00
+
+Alice Chen: Two topics today.
+Bob Li: Sure.
+Action: Bob to draft the RFC.
+Alice Chen: Next one.
+
+00:05:00
+
+Dana: I only say this one thing.
+Bob Li: Agreed.
+Action: Alice to book the room.
+Decision: we keep the current schema.
+Alice Chen: Anything else?
+Decision: no new dependencies.
+Note: the freeze starts Monday.
+Note: QA is out on Friday.
+
+Meeting ended after 00:09:12 👋

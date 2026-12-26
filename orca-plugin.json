@@ -3,8 +3,8 @@
   "manifestVersion": 2,
   "id": "deban-meeting",
   "name": "Deban Meeting",
-  "version": "0.1.0",
-  "description": "Read and search the Markdown files that Deban Meeting exports, and copy a task draft made from one meeting.",
+  "version": "0.2.0",
+  "description": "Read a meeting from Deban Meeting or a subtitle file, then hand it to your own coding agent: you look at everything first.",
   "author": {
     "name": "Deban",
     "url": "https://deban.app"
@@ -12,11 +12,20 @@
   "repository": "https://github.com/debanhq/deban-meeting-orca-plugin",
   "license": "MIT",
   "engines": {
-    "orca": ">=1.4.291"
+    "orca": ">=1.4.323"
   },
-  "execution": "sandboxed-ui",
+  "execution": "trusted-worker",
+  "main": "worker/index.mjs",
   "pluginApi": 1,
+  "capabilities": [{ "kind": "workspace:read" }, { "kind": "agent:launch" }],
   "contributes": {
+    "commands": [
+      {
+        "id": "show-sidebar",
+        "title": "Deban Meeting: toggle right sidebar · 开关右侧栏",
+        "action": "sidebar.right.toggle"
+      }
+    ],
     "panels": [
       {
         "id": "meetings",

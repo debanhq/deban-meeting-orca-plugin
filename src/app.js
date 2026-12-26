@@ -5,6 +5,9 @@ import { buildDraft, toggleTranscript, transcriptBlock, hasDecisionsOrTodos, has
 import { parseExport, listsMayMiss } from './lib/export-parser.js'
 import { pickLanguage, translator } from './lib/i18n.js'
 import { SAMPLES } from './lib/sample.js'
+import { noteText, unmarkedMatters } from './lib/record.js'
+import { chooseNames } from './lib/subtitles.js'
+import { createSend } from './send.js'
 
 const ADDRESS = 'https://deban.app/meeting/'
 const PAGE = 200
@@ -55,8 +58,10 @@ const titleOf = (meeting) => meeting.title || t('untitled')
 const isSample = (meeting) => meeting.id.startsWith('sample-')
 const needsFileName = (meeting) =>
   !isSample(meeting) && (!meeting.title || meeting.title === 'Meeting' || state.repeated.has(meeting.title))
-const dateOf = (meeting) => `${meeting.date}${meeting.dateOk ? '' : t('badDate')}`
+// A subtitle or text file says no date.
+const dateOf = (meeting) => (meeting.date ? `${meeting.date}${meeting.dateOk ? '' : t('badDate')}` : '')
 const nameAndTime = (meeting) => `${meeting.date} ${meeting.title}`
+const importNotes = (meeting) => meeting.imported?.notes ?? []
 // Which file a meeting came from. Two of one name and time are told apart by their folders, where
 // the browser gave them.
 const sourceOf = (meeting) => (state.twins.has(nameAndTime(meeting)) ? meeting.path : meeting.fileName)
@@ -88,10 +93,12 @@ function picker(id, attributes) {
 }
 
 const folderInput = picker('folder-input', { webkitdirectory: true })
-const fileInput = picker('file-input', { accept: '.md,.markdown' })
+const fileInput = picker('file-input', { accept: '.md,.markdown,.vtt,.srt,.txt' })
 app.replaceChildren(folderInput, fileInput, view, live)
 
 async function load(entries) {
+  // A file being written is not left unsaid: nothing new is taken until it is done.
+  if (hand.busy()) return hand.refused()
   const generation = ++state.generation
   state.reading = { done: 0, total: entries.length }
   state.failed = false
@@ -250,6 +257,7 @@ const foundIn = ({ kind, text, words }) =>
 
 function rowNotes(meeting) {
   return [
+    importNotes(meeting).length > 0 && t('rowImportNotes', importNotes(meeting).length),
     meeting.newer && t('rowNewer'),
     meeting.other.length > 0 && t('rowOther'),
     meeting.headingsInTranscript && t('rowHeadings')
@@ -272,7 +280,10 @@ function rowMemoNotes(meeting) {
 }
 
 function meetingItem({ meeting, hits }) {
-  const counts = t('counts', meeting.decisions.length, meeting.todos.length, listsMayMiss(meeting))
+  // An imported file was not looked through for decisions or to-dos, so none are counted or denied.
+  const counts = meeting.imported ? '' : t('counts', meeting.decisions.length, meeting.todos.length, listsMayMiss(meeting))
+  // Its first words tell two files of one name apart.
+  const opening = meeting.imported ? [...(meeting.transcript[0]?.text ?? '')].slice(0, 60).join('') : ''
   return h(
     'li',
     { lang: scriptOf(meeting) },
@@ -291,7 +302,8 @@ function meetingItem({ meeting, hits }) {
         }
       },
       h('span', { class: 'name' }, isSample(meeting) ? `${t('sampleTag')} · ${meeting.title}` : titleOf(meeting)),
-      h('span', { class: 'meta' }, [dateOf(meeting), counts].filter(Boolean).join(' · ')),
+      dateOf(meeting) || counts ? h('span', { class: 'meta' }, [dateOf(meeting), counts].filter(Boolean).join(' · ')) : null,
+      opening ? h('span', { class: 'meta opening' }, opening) : null,
       rowNotes(meeting).map((note) => h('span', { class: 'meta note' }, note)),
       rowMemoNotes(meeting).map((note) => h('span', { class: 'meta' }, note)),
       meeting.copy ? h('span', { class: 'meta' }, t(COPY_ROW[meeting.copy])) : null,
@@ -374,7 +386,9 @@ const fileList = (files, prefix) =>
   h(
     'ul',
     { class: 'problems' },
-    files.map(({ path, reason }) => h('li', {}, h('b', {}, path), h('br'), t(`${prefix}_${reason}`)))
+    files.map(({ path, reason, line }) =>
+      h('li', {}, h('b', {}, path), h('br'), line ? t('atLine', line) : '', t(`${prefix}_${reason}`))
+    )
   )
 
 function problems(result) {
@@ -394,10 +408,11 @@ function problems(result) {
   ]
 }
 
-function addressLine() {
+// An address Orca asks about before opening, or one to select and copy where it cannot open any.
+function linkTo(address) {
   const open = window.orca?.shell?.openExternal
-  if (!open) return h('span', { class: 'address' }, ADDRESS)
-  return h('button', { type: 'button', class: 'link', onclick: () => open(ADDRESS).catch(console.error) }, ADDRESS)
+  if (!open) return h('span', { class: 'address' }, address)
+  return h('button', { type: 'button', class: 'link', onclick: () => open(address).catch(console.error) }, address)
 }
 
 // The one line that says what came of the last choice.
@@ -428,7 +443,7 @@ function listView() {
     !count && !state.reading
       ? [
           h('div', { class: 'card' }, meetingList([{ meeting: sampleMeeting(), hits: [] }]), h('p', { class: 'muted' }, t('sampleIntro'))),
-          h('p', { class: 'muted', id: 'about' }, state.language === 'en' ? `${t('about')} ` : t('about'), addressLine()),
+          h('p', { class: 'muted', id: 'about' }, state.language === 'en' ? `${t('about')} ` : t('about'), linkTo(ADDRESS)),
           h('p', { class: 'muted' }, t('howExport'))
         ]
       : null
@@ -496,6 +511,8 @@ const transcriptRow = (entry, at) =>
     'text entry',
     entry.time ? h('span', { class: 'time' }, `${entry.time} `) : null,
     entry.speaker ? h('b', {}, `${entry.speaker} `) : null,
+    // In an imported file, a passage nobody is named for says so.
+    !entry.speaker && state.current.imported ? h('span', { class: 'unknown muted' }, `${t('recNoSpeaker')} `) : null,
     ...heard(entry.text, 'transcript', at),
     entry.translation ? h('div', { class: 'translation' }, ...heard(entry.translation, 'transcript', at)) : null
   )
@@ -536,6 +553,40 @@ function transcriptSection(meeting) {
   return section(`${t('transcript')} (${t('lineCount', lines.length)})`, outside, note, list, more)
 }
 
+// The names read as speakers, each with a box to take it out again.
+function speakersSection(meeting) {
+  const { found, off } = meeting.imported
+  const unmarked = unmarkedMatters(meeting) ? h('p', { class: 'muted', id: 'unmarked-turn' }, t('unmarkedTurn')) : null
+  if (found.length === 0) return [h('p', { id: 'speakers' }, t('speakersNone')), unmarked]
+  const toggle = (name, at) => (event) => {
+    const next = new Set(meeting.imported.off)
+    if (event.target.checked) next.delete(name)
+    else next.add(name)
+    chooseNames(meeting, next)
+    render()
+    byId(`speaker-${at}`)?.focus()
+  }
+  const boxes = h(
+    'fieldset',
+    { id: 'speakers' },
+    h('legend', {}, t('speakersChoose')),
+    h(
+      'div',
+      { class: 'names' },
+      found.map((name, at) =>
+        h(
+          'label',
+          { class: 'check' },
+          h('input', { type: 'checkbox', id: `speaker-${at}`, 'data-name': name, checked: !off.has(name), onchange: toggle(name, at) }),
+          h('span', {}, name)
+        )
+      )
+    ),
+    h('p', { class: 'muted' }, t('speakersRule'))
+  )
+  return [boxes, unmarked]
+}
+
 function meetingView() {
   const meeting = state.current
   const written = meeting.summary.length + meeting.decisions.length + meeting.todos.length > 0
@@ -545,7 +596,22 @@ function meetingView() {
     h('h1', { tabindex: -1, id: 'heading' }, titleOf(meeting)),
     h('p', { class: 'muted' }, [dateOf(meeting), sourceOf(meeting)].filter(Boolean).join(' · ')),
     isSample(meeting) ? h('p', { class: 'warn' }, sentences(`${t('sampleTag')}${state.language === 'en' ? '.' : '。'}`, t('sampleIntro'))) : null,
-    h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary', id: 'make-draft', onclick: openDraft }, t('makeDraft'))),
+    h(
+      'div',
+      { class: 'row' },
+      // The sample is invented; nothing of it is written anywhere.
+      isSample(meeting) ? null : h('button', { type: 'button', class: 'primary', id: 'hand-off', onclick: openSend }, t('handOff')),
+      h('button', { type: 'button', class: isSample(meeting) ? 'primary' : '', id: 'make-draft', onclick: openDraft }, t('makeDraft'))
+    ),
+    meeting.imported ? speakersSection(meeting) : null,
+    importNotes(meeting).length
+      ? h(
+          'div',
+          { class: 'warn', id: 'import-notes' },
+          h('b', {}, t('importNotes')),
+          h('ul', {}, importNotes(meeting).map((note) => h('li', {}, noteText(note, t))))
+        )
+      : null,
     meeting.attendees.length
       ? h(
           'p',
@@ -559,7 +625,7 @@ function meetingView() {
     meeting.newer ? h('p', { class: 'warn', id: 'newer' }, t('newerNote')) : null,
     meeting.other.length ? h('p', { class: 'warn', id: 'other-warn' }, t('otherWarn')) : null,
     meeting.disordered ? h('p', { class: 'warn', id: 'disordered' }, t('disordered')) : null,
-    !hasDecisionsOrTodos(meeting) && !listsMayMiss(meeting)
+    !meeting.imported && !hasDecisionsOrTodos(meeting) && !listsMayMiss(meeting)
       ? h('p', { class: 'muted', id: 'none' }, t('noDecisionsOrTodos'))
       : null,
     meeting.renamedHeadings.length
@@ -632,8 +698,9 @@ function meetingView() {
 
 function draftFor(meeting) {
   let draft = drafts.get(meeting.id)
-  // An untouched draft follows the interface language; an edited one stays as it was written.
-  if (!draft || (draft.text === draft.generated && draft.language !== state.language)) {
+  // An untouched draft is made anew each time, from the names as they are ticked now and in the
+  // interface language; an edited one stays as it was written.
+  if (!draft || draft.text === draft.generated) {
     const include = draft ? draft.include : !hasDecisionsOrTodos(meeting) && hasTranscript(meeting)
     const text = buildDraft(meeting, { includeTranscript: include, t })
     draft = { include, text, generated: text, language: state.language, backup: draft?.backup ?? null }
@@ -649,13 +716,33 @@ function openDraft() {
   byId('heading').focus({ preventScroll: true })
 }
 
-function backToMeeting() {
+function backToMeeting(from = 'make-draft') {
   state.view = 'meeting'
   state.hits = []
   state.shown = PAGE
   render()
   window.scrollTo(0, 0)
-  byId('make-draft').focus({ preventScroll: true })
+  byId(typeof from === 'string' ? from : 'make-draft').focus({ preventScroll: true })
+}
+
+// ---- Handing it to an agent ------------------------------------------------
+
+const hand = createSend({
+  h,
+  byId,
+  t: (...args) => t(...args),
+  language: () => state.language,
+  render: () => state.view === 'send' && render(),
+  copyText: (text) => copyText(text),
+  leave: () => backToMeeting('hand-off'),
+  titleOf
+})
+
+function openSend() {
+  state.view = 'send'
+  hand.open(state.current)
+  window.scrollTo(0, 0)
+  byId('heading').focus({ preventScroll: true })
 }
 
 function copyText(text) {
@@ -684,6 +771,15 @@ function draftView() {
   const total = h('p', { class: 'muted', id: 'total' })
   const leftOut = h('p', { class: 'muted', id: 'left-out' })
   const long = h('p', { class: 'warn', id: 'too-long' }, t('tooLong'))
+  // Said of an edited draft that no longer agrees with the meeting: it is not thrown away unasked.
+  const stale = h(
+    'div',
+    { class: 'warn', id: 'stale-draft', role: 'alert' },
+    h('p', {}, t('draftStale')),
+    h('button', { type: 'button', id: 'redo-draft', onclick: () => startOver() }, t('redoDraft'))
+  )
+  let comparedWith = null
+  let asTickedNow = ''
   const thin = h('p', { class: 'warn', id: 'thin' }, t('thin'))
   const copied = h('p', { class: 'muted', id: 'copied', role: 'status' })
   const restart = h('div', { class: 'row', id: 'restart' })
@@ -718,6 +814,11 @@ function draftView() {
     leftOut.textContent = leftOutLine(meeting, draft.include && Boolean(block), t)
     leftOut.hidden = !leftOut.textContent
     const edited = draft.text !== draft.generated
+    if (comparedWith !== draft.generated) {
+      comparedWith = draft.generated
+      asTickedNow = buildDraft(meeting, { includeTranscript: draft.include, t: translator(draft.language) })
+    }
+    stale.hidden = !edited || asTickedNow === draft.generated
     const wanted = `${edited}${Boolean(draft.backup)}`
     // Rebuilt only when what it offers changes, so typing does not move focus.
     if (restart.getAttribute('data-state') === wanted) return
@@ -761,7 +862,7 @@ function draftView() {
   }
 
   function startOver() {
-    draft.backup = { text: draft.text, include: draft.include, language: draft.language }
+    draft.backup = { text: draft.text, include: draft.include, language: draft.language, generated: draft.generated }
     draft.language = state.language
     draft.text = draft.generated = buildDraft(meeting, { includeTranscript: draft.include, t })
     area.value = draft.text
@@ -771,12 +872,13 @@ function draftView() {
   }
 
   function undoStartOver() {
-    const { text, include: had, language } = draft.backup
+    const { text, include: had, language, generated } = draft.backup
     draft.backup = null
     draft.include = include.checked = had
     draft.language = language
     draft.text = area.value = text
-    draft.generated = buildDraft(meeting, { includeTranscript: had, t: translator(language) })
+    // What it was made from comes back with it, so that the notice does too.
+    draft.generated = generated
     status.textContent = ''
     refresh()
     area.focus()
@@ -790,6 +892,7 @@ function draftView() {
     isSample(meeting) ? h('p', { class: 'warn' }, t('sampleTag')) : null,
     // The same meeting in two files must not be handed over twice.
     meeting.copy ? h('p', { class: 'warn', id: 'draft-copy' }, sentences(t(COPY_PAGE[meeting.copy]), t('twice'))) : null,
+    stale,
     area,
     h('label', { class: 'check' }, include, label),
     !block ? h('p', { class: 'muted' }, noTranscript(meeting)) : null,
@@ -826,9 +929,9 @@ function draftView() {
 // ---- Rendering -------------------------------------------------------------
 
 function render() {
-  const build = { list: listView, meeting: meetingView, draft: draftView }[state.view]
+  const build = { list: listView, meeting: meetingView, draft: draftView, send: hand.page }[state.view]
   view.className = 'view'
-  view.lang = state.view === 'list' ? '' : (scriptOf(state.current) ?? '')
+  view.lang = state.view === 'list' || state.view === 'send' ? '' : (scriptOf(state.current) ?? '')
   if (!view.lang) view.removeAttribute('lang')
   view.replaceChildren(...build().flat(3).filter(Boolean))
   if (state.view === 'list' && state.chosen?.meetings.length) showResults()
@@ -838,6 +941,7 @@ document.addEventListener('keydown', (event) => {
   // Escape also cancels an input method's composition and clears the search box.
   if (event.key !== 'Escape' || event.isComposing || event.target.matches('textarea, input[type=search]')) return
   if (state.view === 'draft') backToMeeting()
+  else if (state.view === 'send') !hand.busy() && backToMeeting('hand-off')
   else if (state.view === 'meeting') backToList()
 })
 

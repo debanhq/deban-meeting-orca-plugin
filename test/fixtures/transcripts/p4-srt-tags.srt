@@ -1,0 +1,15 @@
+1
+00:00:01,000 --> 00:00:02,000
+<font color="#fff">Ann: hi</font>
+
+2
+00:00:03,000 --> 00:00:04,000
+{\an8}Ben: top
+
+3
+00:00:05,000 --> 00:00:06,000
+<i>Cal:</i> italic name
+
+4
+00:00:07,000 --> 00:00:08,000
+if x<y and y>z then <script>alert(1)</script>
