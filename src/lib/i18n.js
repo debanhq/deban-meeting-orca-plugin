@@ -1,5 +1,7 @@
 // Interface and draft texts. English is the source; Chinese and Japanese follow Orca's language.
 
+import { SEND_STRINGS } from './i18n-send.js'
+
 const number = (n) => n.toLocaleString('en-US')
 const chineseList = (names) => (names.length > 1 ? `${names.slice(0, -1).join('、')}和${names.at(-1)}` : names[0])
 // Japanese leaves a space around a word in Latin letters.
@@ -13,28 +15,21 @@ const en = {
   notRemembered: 'You will need to choose them again next time.',
   reading: (done, total) => `Reading file ${number(done)} of ${number(total)}…`,
   listed: (n) => (n === 1 ? '1 meeting is listed.' : `${number(n)} meetings are listed.`),
-  others: (n) =>
-    n === 1
-      ? '1 other file was not recognised as a Deban Meeting export and is not listed.'
-      : `${number(n)} other files were not recognised as Deban Meeting exports and are not listed.`,
-  othersOnly: (n) =>
-    n === 1
-      ? '1 file was not recognised as a Deban Meeting export and is not listed.'
-      : `${number(n)} files were not recognised as Deban Meeting exports and are not listed.`,
-  skip_notMarkdown: 'Its name does not end in .md or .markdown.',
-  skip_noDate: 'It has neither a “deban_format” property nor a first line with a title and a date.',
-  skip_noTranscript: 'It has neither a “deban_format” property nor a “## Transcript” section.',
-  noneFound: 'None of the chosen files was recognised as a Deban Meeting export. The sample is shown instead.',
-  tagline: 'View and search the meetings Deban Meeting exports, and turn one into a task draft.',
+  others: (n) => (n === 1 ? '1 other file was not imported and is not listed.' : `${number(n)} other files were not imported and are not listed.`),
+  othersOnly: (n) => (n === 1 ? '1 file was not imported and is not listed.' : `${number(n)} files were not imported and are not listed.`),
+  skip_notMarkdown: 'It is not a .md, .vtt, .srt or .txt file.',
+  skip_noDate: 'It is not a Deban Meeting export (no title with a date). To import it as plain text, choose the file itself with “Choose files”.',
+  skip_noTranscript: 'It is not a Deban Meeting export (no “## Transcript” section). To import it as plain text, choose the file itself with “Choose files”.',
+  noneFound: 'None of the chosen files could be imported. The sample is shown instead.',
+  tagline: 'Read a meeting from Deban Meeting or a subtitle file, search it, and hand it to an agent.',
   unreadable: (n) => (n === 1 ? '1 item could not be read.' : `${number(n)} items could not be read.`),
   noneRead: 'No meeting could be read from what you chose. The sample is shown instead.',
   reason_folder: 'This folder could not be opened by dropping it here. Use “Choose folder”, or drop the files inside it.',
-  overCount: (n) =>
-    `${number(n)} Markdown files were not read, because this panel reads at most 5,000 at a time. Choose a smaller folder.`,
-  reason_empty: 'The file is empty. Download the meeting from Deban Meeting again.',
-  reason_tooLarge: 'The file is larger than 10 MB, which is more than this panel reads. Check that it is a meeting export.',
-  reason_encoding: 'The file is not saved as UTF-8 text. Download the meeting again, or save the file as UTF-8.',
-  reason_binary: 'The file does not contain text. Check that you chose the right file.',
+  overCount: (n) => `${number(n)} files were not read, because this panel reads at most 5,000 at a time. Choose a smaller folder.`,
+  reason_empty: 'The file is empty. Download or export it again.',
+  reason_tooLarge: 'The file is larger than 10 MB, which is more than this panel reads. Check that it is a transcript.',
+  reason_encoding: 'The file is not UTF-8 text (only UTF-8, and UTF-16 with a byte order mark, are read). Save it as UTF-8 and choose it again: in Windows Notepad, File → Save as → Encoding: UTF-8; in TextEdit on a Mac, save a copy as plain text with Unicode (UTF-8).',
+  reason_binary: 'The file holds bytes that are not text. It may be UTF-16 without a byte order mark. Save it as UTF-8 and choose it again: in Windows Notepad, File → Save as → Encoding: UTF-8; in TextEdit on a Mac, save a copy as plain text with Unicode (UTF-8).',
   reason_read: 'The file could not be opened. It may have been moved, or you may not have permission. Choose it again.',
   reason_overTotal: 'The file was not read, because the chosen files add up to more than 300 MB. Choose fewer files.',
   failed: 'Something went wrong while reading the files. Choose them again.',
@@ -97,8 +92,7 @@ const en = {
   sampleIntro: 'It is here so that you can try the panel before you choose files.',
   about:
     'Deban Meeting is an app for Mac (Windows in beta) that transcribes Japanese, English and Chinese meetings on your computer, and you can get it at this address:',
-  howExport:
-    'To read your own meetings, open History in Deban Meeting, pick a meeting, choose Download and then Markdown, and save the files in one folder.',
+  howExport: 'To read your own meetings, open History in Deban Meeting, pick a meeting, choose Download and then Markdown. Subtitle files (.vtt, .srt) and transcripts in .txt or .md from other tools can be chosen too.',
   backToList: '‹ Back to the list',
   backToMeeting: '‹ Back to the meeting',
   makeDraft: 'Make a task draft',
@@ -215,21 +209,21 @@ const zh = {
   notRemembered: '下次打开时需要重新选择。',
   reading: (done, total) => `正在读取第 ${number(done)} 个文件，共 ${number(total)} 个……`,
   listed: (n) => `列出了 ${number(n)} 场会议。`,
-  others: (n) => `另有 ${number(n)} 个文件未被识别为 Deban Meeting 的导出文件，没有列出。`,
-  othersOnly: (n) => `有 ${number(n)} 个文件未被识别为 Deban Meeting 的导出文件，没有列出。`,
-  skip_notMarkdown: '文件名不是以 .md 或 .markdown 结尾。',
-  skip_noDate: '它既没有“deban_format”属性，第一行也不是带日期的标题。',
-  skip_noTranscript: '它既没有“deban_format”属性，也没有“## Transcript”部分。',
-  noneFound: '所选文件里没有识别出 Deban Meeting 的导出文件，下面显示示例。',
-  tagline: '查看和搜索 Deban Meeting 导出的会议，并把其中一场做成任务草稿。',
+  others: (n) => `另有 ${number(n)} 个文件没有导入，不在列表里。`,
+  othersOnly: (n) => `${number(n)} 个文件没有导入，不在列表里。`,
+  skip_notMarkdown: '它不是 .md、.vtt、.srt 或 .txt 文件。',
+  skip_noDate: '它不是 Deban Meeting 导出的会议（没有带日期的标题）。要按普通文字导入，请点“选择文件”单独选它。',
+  skip_noTranscript: '它不是 Deban Meeting 导出的会议（没有“## Transcript”部分）。要按普通文字导入，请点“选择文件”单独选它。',
+  noneFound: '所选文件都无法导入。现在显示的是示例。',
+  tagline: '读 Deban Meeting 导出的会议或字幕文件，搜索，并交给 agent。',
   unreadable: (n) => `有 ${number(n)} 项读取不了。`,
   noneRead: '所选内容里没有能读取的会议，下面显示示例。',
   reason_folder: '这里无法打开拖进来的这个文件夹。请点“选择文件夹”，或把里面的文件拖进来。',
-  overCount: (n) => `有 ${number(n)} 个 Markdown 文件没有读取，因为这个面板一次最多读 5,000 个。请选一个更小的文件夹。`,
-  reason_empty: '文件是空的。请在 Deban Meeting 里重新下载这场会议。',
-  reason_tooLarge: '文件超过 10 MB，超出了这个面板的读取上限。请确认它是会议导出文件。',
-  reason_encoding: '文件不是 UTF-8 文本。请重新下载这场会议，或把文件另存为 UTF-8。',
-  reason_binary: '文件里不是文字。请确认选对了文件。',
+  overCount: (n) => `有 ${number(n)} 个文件没有读取：这个面板一次最多读 5,000 个。请选一个小一点的文件夹。`,
+  reason_empty: '文件是空的。请重新下载或导出。',
+  reason_tooLarge: '文件超过 10 MB，超出了这个面板的读取上限。请确认它是会议记录。',
+  reason_encoding: '文件不是 UTF-8 文本（只读 UTF-8 和带 BOM 的 UTF-16）。请另存为 UTF-8 后重新选择：Windows 用“记事本”打开 → 文件 → 另存为 → 编码选 UTF-8；Mac 用“文本编辑”打开，另存一份纯文本，编码选“Unicode（UTF-8）”。',
+  reason_binary: '文件里有不是文字的字节，可能是不带 BOM 的 UTF-16。请另存为 UTF-8 后重新选择：Windows 用“记事本”打开 → 文件 → 另存为 → 编码选 UTF-8；Mac 用“文本编辑”打开，另存一份纯文本，编码选“Unicode（UTF-8）”。',
   reason_read: '文件打不开，可能已被移动，或者没有权限。请重新选择。',
   reason_overTotal: '所选文件合计超过 300 MB，这个文件没有读取。请少选一些文件。',
   failed: '读取文件时出错了。请重新选择。',
@@ -280,8 +274,7 @@ const zh = {
   sampleIntro: '选文件之前，可以先用这场会议试试。',
   about:
     'Deban Meeting 是一款在你的电脑上转写日语、英语和中文会议的应用（Mac 版，Windows 版为测试版），下载地址是：',
-  howExport:
-    '要读自己的会议，请在 Deban Meeting 里打开“历史”，选一场会议，点“下载”里的“Markdown”，把文件存到同一个文件夹。',
+  howExport: '要读自己的会议，请在 Deban Meeting 里打开“历史”，选一场会议，点“下载”里的“Markdown”。其他工具的字幕文件（.vtt、.srt）和 .txt、.md 文字记录也可以选。',
   backToList: '‹ 返回列表',
   backToMeeting: '‹ 返回会议',
   makeDraft: '做成任务草稿',
@@ -387,22 +380,21 @@ const ja = {
   notRemembered: '次に開くときは、もう一度選ぶ必要があります。',
   reading: (done, total) => `${number(total)} 件中 ${number(done)} 件目のファイルを読み込んでいます…`,
   listed: (n) => `${number(n)} 件の会議を表示しています。`,
-  others: (n) => `ほかの ${number(n)} 件のファイルは Deban Meeting の書き出しと認識できなかったため、表示していません。`,
-  othersOnly: (n) => `${number(n)} 件のファイルは Deban Meeting の書き出しと認識できなかったため、表示していません。`,
-  skip_notMarkdown: 'ファイル名が .md か .markdown で終わっていません。',
-  skip_noDate: '「deban_format」プロパティがなく、1 行目もタイトルと日付の形ではありません。',
-  skip_noTranscript: '「deban_format」プロパティも「## Transcript」の部分もありません。',
-  noneFound: '選んだファイルから Deban Meeting の書き出しは認識できませんでした。サンプルを表示します。',
-  tagline: 'Deban Meeting が書き出した会議を閲覧・検索して、タスクの下書きにできます。',
+  others: (n) => `ほかの ${number(n)} 件のファイルは読み込まず、一覧に出していません。`,
+  othersOnly: (n) => `${number(n)} 件のファイルは読み込まず、一覧に出していません。`,
+  skip_notMarkdown: '.md・.vtt・.srt・.txt のファイルではありません。',
+  skip_noDate: 'Deban Meeting の書き出しではありません（日付付きのタイトルがありません）。テキストとして読み込むには「ファイルを選ぶ」でそのファイルを選んでください。',
+  skip_noTranscript: 'Deban Meeting の書き出しではありません（「## Transcript」がありません）。テキストとして読み込むには「ファイルを選ぶ」でそのファイルを選んでください。',
+  noneFound: '選んだファイルはどれも読み込めませんでした。サンプルを表示しています。',
+  tagline: 'Deban Meeting の書き出しや字幕ファイルを読み、検索して、agent に渡します。',
   unreadable: (n) => `${number(n)} 件を読み込めませんでした。`,
   noneRead: '選んだものから会議を読み込めませんでした。サンプルを表示します。',
   reason_folder: 'ドロップしたこのフォルダは開けませんでした。「フォルダを選ぶ」を使うか、中のファイルをドロップしてください。',
-  overCount: (n) =>
-    `このパネルが一度に読むのは 5,000 件までなので、${number(n)} 件の Markdown ファイルは読み込んでいません。小さいフォルダを選んでください。`,
-  reason_empty: 'ファイルが空です。Deban Meeting から会議をもう一度ダウンロードしてください。',
-  reason_tooLarge: 'ファイルが 10 MB を超えていて、このパネルでは読めません。会議の書き出しかどうか確認してください。',
-  reason_encoding: 'ファイルが UTF-8 のテキストではありません。もう一度ダウンロードするか、UTF-8 で保存し直してください。',
-  reason_binary: 'ファイルの中身が文章ではありません。選んだファイルを確認してください。',
+  overCount: (n) => `${number(n)} 件のファイルは読み込んでいません。一度に読めるのは 5,000 件までです。小さいフォルダを選んでください。`,
+  reason_empty: 'ファイルが空です。もう一度ダウンロードか書き出しをしてください。',
+  reason_tooLarge: 'ファイルが 10 MB を超えており、このパネルの上限より大きいです。会議の記録か確かめてください。',
+  reason_encoding: 'UTF-8 のテキストではありません（読めるのは UTF-8 と BOM 付きの UTF-16 だけです）。UTF-8 で保存し直して選んでください。Windows は「メモ帳」で開き、名前を付けて保存 → 文字コード UTF-8。Mac は「テキストエディット」で開き、標準テキストとして「Unicode（UTF-8）」で別に保存します。',
+  reason_binary: 'テキストではないバイトがあります。BOM なしの UTF-16 かもしれません。UTF-8 で保存し直して選んでください。Windows は「メモ帳」で開き、名前を付けて保存 → 文字コード UTF-8。Mac は「テキストエディット」で開き、標準テキストとして「Unicode（UTF-8）」で別に保存します。',
   reason_read: 'ファイルを開けませんでした。移動されたか、権限がない可能性があります。もう一度選んでください。',
   reason_overTotal: '選んだファイルの合計が 300 MB を超えるため、このファイルは読み込んでいません。数を減らしてください。',
   failed: 'ファイルの読み込み中に問題が起きました。もう一度選んでください。',
@@ -456,8 +448,7 @@ const ja = {
   sampleIntro: 'ファイルを選ぶ前に、この会議でパネルを試せます。',
   about:
     'Deban Meeting は、日本語・英語・中国語の会議をお使いのコンピュータ上で文字起こしする Mac 用アプリです（Windows 版はベータ）。入手先はこちらです：',
-  howExport:
-    '自分の会議を読むには、Deban Meeting の「履歴」で会議を選び、「ダウンロード」から「Markdown」を選んで、ファイルを 1 つのフォルダに保存してください。',
+  howExport: '自分の会議を読むには、Deban Meeting の「履歴」で会議を選び、「ダウンロード」から「Markdown」を選びます。ほかのツールの字幕（.vtt、.srt）や .txt・.md の記録も選べます。',
   backToList: '‹ 一覧に戻る',
   backToMeeting: '‹ 会議に戻る',
   makeDraft: 'タスクの下書きを作る',
@@ -560,7 +551,11 @@ const ja = {
     'このファイルには Deban Meeting の書き方ではない部分があるため、決定事項や TODO は上の一覧より多いかもしれません。上の文字起こしと照らし合わせて、食い違いがあれば教えてください。\n\nそのうえで、見つけた TODO のうち完了の印がないものごとに、担当と期限を一覧にしてください。私が空欄に書いた内容はそのまま使い、私も上の文章も触れていないものは「記載なし」と書き、推測しないでください。一覧を見せて、ファイルを変更したり何かを送信したりする前に返事を待ってください。'
 }
 
-export const STRINGS = { en, zh, ja }
+export const STRINGS = {
+  en: { ...en, ...SEND_STRINGS.en },
+  zh: { ...zh, ...SEND_STRINGS.zh },
+  ja: { ...ja, ...SEND_STRINGS.ja }
+}
 
 /** Orca's interface language to one of ours. Traditional Chinese gets English, which we have. */
 export function pickLanguage(locale) {
@@ -571,9 +566,9 @@ export function pickLanguage(locale) {
 }
 
 export function translator(language) {
-  const table = STRINGS[language] ?? en
+  const table = STRINGS[language] ?? STRINGS.en
   return (key, ...args) => {
-    const value = table[key] ?? en[key] ?? key
+    const value = table[key] ?? STRINGS.en[key] ?? key
     return typeof value === 'function' ? value(...args) : value
   }
 }

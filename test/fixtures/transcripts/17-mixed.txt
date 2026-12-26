@@ -1,0 +1,19 @@
+[00:00:01] Ann: bracket time
+(00:00:02) Ben: paren time
+00:00:03 Ann: bare time
+00:04 Ben: mm:ss time
+Ann [00:00:05]: time after name
+Ben (00:00:06): time after name paren
+00:00:07 - Ann: dash after time
+[00:00:08] no speaker here
+00:00:09
+Ann: time on its own line
+Ben  00:00:10
+otter style text on the next line
+Ann 0:11
+another otter line
+0:0:12.0 --> 0:0:13.480
+Ben Teams Docx
+teams docx style text
+14:00 からの定例は中止です。
+3:1 で可決されました。

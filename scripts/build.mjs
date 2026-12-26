@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url'
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
 
-const SOURCES = ['export-parser', 'marked-format', 'reading', 'search', 'draft', 'i18n', 'sample']
+const SOURCES = ['export-parser', 'marked-format', 'subtitles', 'record', 'sha256', 'reading', 'search', 'draft', 'i18n-send', 'i18n', 'sample']
   .map((name) => `src/lib/${name}.js`)
-  .concat('src/app.js')
+  .concat('src/send.js', 'src/app.js')
 
 export function buildPanel() {
   const script = SOURCES.map((path) => {

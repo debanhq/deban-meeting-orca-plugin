@@ -5,12 +5,13 @@
 //   src/shared/plugins/frames/plugin-panel-shell.ts
 //   src/renderer/src/components/plugins/frames/plugin-frame-element.tsx
 import { spawn } from 'node:child_process'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { makeFixtures } from './make-fixtures.mjs'
+import { handlers } from '../worker/index.mjs'
 
 // Desktop app: an isolated <webview> guest with its own origin; this header is on every response.
 export const GUEST_CSP =
@@ -47,6 +48,26 @@ function fakeOrca(config) {
   const listeners = []
   const calls = []
   Object.defineProperty(window, '__orcaCalls', { value: calls })
+  // Orca's own limits on what a panel sends: 64 KiB a message, 120 messages in 10 seconds.
+  const times = []
+  const bytes = (value) =>
+    typeof value === 'string'
+      ? new TextEncoder().encode(value).length
+      : value && typeof value === 'object'
+        ? Object.entries(value).reduce((sum, [key, inner]) => sum + 4 + bytes(key) + bytes(inner), 8)
+        : 8
+  async function request(name, input) {
+    calls.push(['plugin.request', name])
+    const refused = (code, message, more) => Object.assign(new Error(message), { code, ...more })
+    const now = Date.now()
+    while (times.length && times[0] <= now - 10000) times.shift()
+    if (times.length >= 120) throw refused('rate_limited', 'too many panel requests', { retryAfterMs: times[0] + 10000 - now })
+    times.push(now)
+    if (bytes({ name, input }) > 64 * 1024) throw refused('too_large', 'panel message exceeds the size limit')
+    const response = await fetch('/plugin', { method: 'POST', body: JSON.stringify({ name, input }) })
+    if (!response.ok) throw refused('action_failed', 'the worker failed')
+    return response.json()
+  }
   const orca = {
     api: Object.freeze({ major: 1, minor: 10 }),
     host: Object.freeze({
@@ -62,6 +83,7 @@ function fakeOrca(config) {
       return Object.freeze({ dispose() {} })
     }
   }
+  if (config.desktop && config.worker) orca.plugin = Object.freeze({ request })
   if (config.desktop) {
     orca.shell = Object.freeze({
       openExternal: (url) => {
@@ -96,9 +118,9 @@ window.addEventListener('click', (e) => { if (e.target.closest?.('a[href]')) e.p
 window.addEventListener('submit', (e) => e.preventDefault(), true)
 `
 
-export function panelDocument({ desktop, scheme, locale }) {
+export function panelDocument({ desktop, scheme, locale, worker }) {
   const hello = { locale, scheme, tokens: tokens(scheme) }
-  const config = JSON.stringify({ desktop, hello }).replaceAll('<', '\\u003c')
+  const config = JSON.stringify({ desktop, hello, worker }).replaceAll('<', '\\u003c')
   const policy = desktop ? '' : `<meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}">\n`
   return (
     `<!doctype html>\n<html class="${scheme}">\n<head>\n<meta charset="utf-8">\n${policy}` +
@@ -174,9 +196,40 @@ function listen(port, handler) {
   })
 }
 
-/** Starts the host page and, on another origin, the panel. `requests` records every request made. */
-export async function startHost({ port = 0 } = {}) {
+/**
+ * Starts the host page and, on another origin, the panel. `requests` records every request made.
+ * With `workspaces`, the plugin's real worker answers the panel; its files go into those folders, and
+ * starting an agent is only written down in `launches`. No agent is ever started.
+ */
+export async function startHost({ port = 0, workspaces } = {}) {
   const requests = []
+  const launches = []
+  const state = { launchError: '' }
+  const worker =
+    workspaces &&
+    handlers({
+      call: async (method, params) => {
+        if (method === 'workspace.list') return { workspaces, truncated: false }
+        if (method !== 'agent.launch') throw new Error(`not stood in for: ${method}`)
+        if (state.launchError) throw new Error(state.launchError)
+        launches.push(params)
+        return { terminalId: 'none' }
+      }
+    })
+  const answer = (request, response) => {
+    const body = []
+    request.on('data', (chunk) => body.push(chunk))
+    request.on('end', async () => {
+      try {
+        const { name, input } = JSON.parse(Buffer.concat(body).toString('utf8'))
+        const output = await worker[name](input)
+        response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(output))
+      } catch (error) {
+        console.error(error)
+        response.writeHead(500).end()
+      }
+    })
+  }
   const send = (response, body, headers = {}) => {
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...headers })
     response.end(body)
@@ -184,6 +237,7 @@ export async function startHost({ port = 0 } = {}) {
   const handler = (name, routes) => (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1')
     requests.push({ server: name, path: url.pathname })
+    if (worker && name === 'panel' && request.method === 'POST' && url.pathname === '/plugin') return answer(request, response)
     const route = routes[url.pathname]
     if (route) return route(url.searchParams, response)
     response.writeHead(url.pathname === '/favicon.ico' ? 204 : 404).end()
@@ -192,7 +246,7 @@ export async function startHost({ port = 0 } = {}) {
     0,
     handler('panel', {
       '/panel': (query, response) =>
-        send(response, panelDocument({ ...optionsFrom(query), desktop: true }), {
+        send(response, panelDocument({ ...optionsFrom(query), desktop: true, worker: Boolean(worker) }), {
           'Content-Security-Policy': GUEST_CSP,
           'X-Content-Type-Options': 'nosniff'
         })
@@ -207,6 +261,8 @@ export async function startHost({ port = 0 } = {}) {
     hostUrl: `http://127.0.0.1:${host.address().port}/`,
     panelUrl: `${panelOrigin}/panel`,
     requests,
+    launches,
+    state,
     close: () => {
       host.close()
       panel.close()
@@ -219,11 +275,16 @@ export async function startHost({ port = 0 } = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2)
   const value = args.indexOf('--port') >= 0 ? Number(args[args.indexOf('--port') + 1]) : 4173
-  const host = await startHost({ port: value }).catch(() => startHost({ port: 0 }))
-  const folder = join(mkdtempSync(join(tmpdir(), 'deban-meeting-')), 'invented-meetings')
+  const made = mkdtempSync(join(tmpdir(), 'deban-meeting-'))
+  const demo = join(made, 'demo-workspace')
+  mkdirSync(demo)
+  const workspaces = [{ id: 'demo', name: 'demo-workspace', path: demo, hostId: 'local' }]
+  const host = await startHost({ port: value, workspaces }).catch(() => startHost({ port: 0, workspaces }))
+  const folder = join(made, 'invented-meetings')
   makeFixtures(folder, { many: args.includes('--many') })
   console.log(`Panel:                  ${host.hostUrl}`)
   console.log(`Invented files to open: ${folder}`)
+  console.log(`A made-up workspace:    ${demo}  (no agent is ever started)`)
   console.log('Press Ctrl-C to stop.')
   if (args.includes('--open')) {
     const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open'

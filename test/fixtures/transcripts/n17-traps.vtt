@@ -1,0 +1,35 @@
+WEBVTT
+
+intro
+00:00:01.000 --> 00:00:02.000
+<v Ann>before --> after</v>
+
+00:00:03.000 --> 00:00:04.000
+<v Ben>first paragraph
+
+second paragraph of Ben
+
+lost line right above the time
+00:00:05.000 --> 00:00:06.000
+<v Ann>- yes --> no
+--> starts with arrow
+
+NOTE a real note
+
+00:00:07.000 --> 00:00:08.000
+- Ann: left?
+- Ben: right.
+
+00:00:09.000 --> 00:00:10.000
+Ann: a
+Ben: b
+
+00:00:11.000 --> 00:00:12.000
+NOTE
+this is inside a cue
+
+00:00:13.000 --> 00:00:14.000
+1234
+
+00:00:15.000 --> 00:00:16.000
+00:00:17.000 is when

@@ -1,0 +1,17 @@
+WEBVTT
+
+00:00:01.000 --> 00:00:02.000
+Ann: agenda
+
+NOTE
+what follows is a note
+
+STYLE
+::cue {}
+
+00:00:03.000 --> 00:00:04.000
+REGION is the word
+
+00:00:05.000 --> 00:00:06.000
+Ben: end
+NOTE: this is Ben speaking

@@ -1,0 +1,8 @@
+WEBVTT
+
+00:00:02.000 --> 00:00:03.000
+a &amp; b &lt; c &gt; d &quot;e&quot; &#39;f&#39; &apos;g&apos; &nbsp;h &lrm;i
+
+00:00:04.000 --> 00:00:05.000
+&amp;lt; literal
+

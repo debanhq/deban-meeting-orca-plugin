@@ -10,6 +10,6 @@
     "build": "node scripts/build.mjs",
     "panel": "node dev/serve.mjs --open",
     "test": "node --test test/unit/*.test.mjs",
-    "test:browser": "node test/browser/run.mjs"
+    "test:browser": "node test/browser/run.mjs && node test/browser/send.mjs"
   }
 }

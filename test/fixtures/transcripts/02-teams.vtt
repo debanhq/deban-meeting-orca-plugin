@@ -1,0 +1,41 @@
+﻿WEBVTT
+
+NOTE
+This is a note block that is not speech.
+
+STYLE
+::cue { color: white }
+
+6f1c2a9e-1b7d-4c3e-9f00-aa11bb22cc33/12-0
+00:00:05.120 --> 00:00:08.000
+<v 王小明>大家好，今天讨论发布计划。</v>
+
+6f1c2a9e-1b7d-4c3e-9f00-aa11bb22cc33/12-1
+00:00:08.100 --> 00:00:11.000
+<v Alice Johnson>We ship the &quot;beta&quot; on Friday &amp; tell users.</v>
+
+13-0
+00:00:12.000 --> 00:00:15.000 align:start position:0%
+<v 佐藤 花子>一行目の発言で
+二行目に続きます。</v>
+
+14-0
+00:00:16.000 --> 00:00:20.000
+<v Alice Johnson>Are you sure?</v>
+<v 王小明>确定。</v>
+
+15-0
+00:00:21.000 --> 00:00:23.000
+<v.loud Bob O'Neil>if a &lt; b &gt; c then <i>stop</i></v>
+
+16-0
+00:00:24.000 --> 00:00:26.000
+<c.colorE5E5E5>unmarked<00:00:24.500><c> words</c></c>
+
+17-0
+00:00:27.000 --> 00:00:29.000
+<v Alice Johnson>Use List<String> and <br> here, type <Enter> to go.</v>
+
+18-0
+00:00:30.000 --> 00:00:32.000
+<v ACME: Sales>We need the quote.</v>

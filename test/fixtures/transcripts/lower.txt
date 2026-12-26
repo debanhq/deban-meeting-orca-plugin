@@ -1,0 +1,4 @@
+Ann: we should ship.
+bob: no, I object.
+Ann: why?
+bob: tests fail.
