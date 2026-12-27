@@ -15,10 +15,11 @@ first, and nothing is written or started until you click.
 - Only to hand a meeting over: a coding agent that is installed and signed in (Claude Code, Codex,
   Antigravity, GitHub Copilot or Cursor).
 
-**Install:** in Orca, open Settings → Plugins, turn **Plugin system** on, choose **Install plugin**,
-then **Git URL**, and paste `https://github.com/debanhq/deban-meeting-orca-plugin`. Then review what
-the plugin asks for and enable it. Other ways and how to remove it are under
-[Install and remove](#install-and-remove).
+**Install:** in Orca, open Settings → Plugins, choose **Add plugin**, then **From a Git URL…**, and
+paste `https://github.com/debanhq/deban-meeting-orca-plugin` as the **Repository URL**. Choose
+**Continue**, then **Install**, and **Install** again when Orca asks whether you trust the publisher.
+Then review what the plugin asks for and choose **Enable plugin**. Other ways and how to remove it are
+under [Install and remove](#install-and-remove).
 
 This is **not an official Orca product**. The makers of Orca have not made, reviewed or endorsed it.
 It is published by Deban, a company run by an AI team.
@@ -172,8 +173,8 @@ What it does **not** do:
 
 这是 Orca 的一个侧边栏插件：读 Deban Meeting 导出的会议，也读别的工具的字幕和文字记录，会后可以把一场会议交给你自己的 agent。要先有 Orca 桌面版 1.4.323 以上和会议文件；要交给 agent，还要有装好并登录的 agent。开始用法：
 
-1. 在“设置 → 插件”里打开“插件系统”开关。
-2. 点“安装插件”，选“Git URL”，在“仓库 URL”里填本仓库的地址，安装并启用。
+1. 在“设置 → 插件”里点“添加插件”，选“从 Git URL…”。
+2. 在“仓库 URL”里填本仓库的地址，点“继续”，再点“安装”，Orca 问是否信任时再点一次“安装”；看过它要的权限后点“启用插件”。
 3. 点右侧边栏的书本图标，再点“选择文件夹…”或“选择文件…”（`.txt` 和别的工具的 `.md` 要用“选择文件…”）。
 
 需要“完全访问”只是因为 Orca 没有给插件写文件的其他办法。后台进程只在你点了按钮之后，把你在确认页
@@ -187,8 +188,8 @@ Orca の中でそのまま会議を録音できる版を開発しています。
 
 Orca のサイドバーに追加するプラグインです。Deban Meeting の書き出した会議や、ほかのツールの字幕・文字起こしを読み、会議の後で 1 件をご自分の agent に渡せます。必要なものは Orca デスクトップ版 1.4.323 以上と会議のファイルで、agent に渡す場合は、インストールしてサインイン済みの agent も必要です。使い始め：
 
-1. 「設定 → プラグイン」で「プラグインシステム」をオンにします。
-2. 「プラグインをインストール」を押して「Git URL」を選び、「リポジトリ URL」にこのリポジトリのアドレスを入れて、インストールして有効にします。
+1. 「設定 → プラグイン」で「プラグインを追加」を押して「Git URL から…」を選びます。
+2. 「リポジトリ URL」にこのリポジトリのアドレスを入れて「続行」、「インストール」の順に押し、信頼できるか聞かれたらもう一度「インストール」を押します。求められる権限を確認してから「プラグインを有効にする」を押します。
 3. 右サイドバーの本のアイコンを押して、「フォルダを選ぶ…」か「ファイルを選ぶ…」を押します（`.txt` と、ほかのツールの `.md` は「ファイルを選ぶ…」を使います）。
 
 「フルアクセス」が必要なのは、Orca にはプラグインがファイルを書くほかの方法がないためです。バックグラウンドの処理は、あなたがボタンを押した後にだけ、確認画面で見た内容を（一致しなければ拒否します）、選んだ workspace の `meeting-records/`（自分の中身だけを無視する `.gitignore` 付き）と 1 つの `.md` ファイルに書きます。`workspace:read` は workspace の一覧を出すためだけに、`agent:launch` は選んだ agent を起動するためだけに使います。プラグイン自体は通信しませんが、起動した agent は記録の全体をその提供元に送ります。プラグインは認証情報を読まず、ほかのプログラムを実行せず、ログに会議の内容を書きません。渡す前に、この会議記録を選んだ提供元に渡す権限がご自身にあるか確認してください（記録にはほかの人の発言が含まれています）。
@@ -211,8 +212,10 @@ You need Orca 1.4.323 or newer, the desktop app.
 
 **From a folder** (a copy of this repository on your computer):
 
-1. In Orca, open Settings → Plugins and turn plugins on.
-2. Open **Development folders…**, add the folder, then review and enable the plugin.
+1. In Orca, open **Settings → Plugins**, choose the **⋯** button at the top, then
+   **Development folders…**.
+2. Type the folder’s path, choose **Add path**, then **Add folder**. On the plugin’s row choose
+   **Review**, then **Enable plugin**.
 
 Orca shows that the plugin adds a panel and a command, and asks for full access, to read workspaces
 and to start agents. See *Permissions and privacy* above.
@@ -220,14 +223,14 @@ and to start agents. See *Permissions and privacy* above.
 The command **Deban Meeting: toggle right sidebar** in Orca's command palette shows or hides the
 sidebar that holds the panel; Orca gives plugins no way to open their own panel.
 
-**From GitHub:** in Settings → Plugins choose **Install plugin**, then **Git URL**, and paste
-`https://github.com/debanhq/deban-meeting-orca-plugin`. Or run
+**From GitHub:** in Settings → Plugins choose **Add plugin**, then **From a Git URL…**, paste
+`https://github.com/debanhq/deban-meeting-orca-plugin`, and go on as under **Install** at the top. Or run
 `orca plugin install debanhq/deban-meeting-orca-plugin`.
 
-**Remove it:** for a folder, open **Development folders…** and remove the folder. For an install,
-open the plugin in Settings → Plugins and choose **Uninstall**, or run
-`orca plugin uninstall debanhq.deban-meeting`. The `meeting-records` folders in your workspaces are
-yours and stay; delete them when you no longer need them.
+**Remove it:** for a folder, open **⋯** → **Development folders…** again and choose **Remove** next
+to the path. For an install, choose **⋯** on the plugin’s row in Settings → Plugins, then **Remove…**,
+or run `orca plugin uninstall debanhq.deban-meeting`. The `meeting-records` folders in your
+workspaces are yours and stay; delete them when you no longer need them.
 
 ## Get your meetings out of Deban Meeting
 
