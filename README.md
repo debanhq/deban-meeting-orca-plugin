@@ -1,5 +1,7 @@
 # Deban Meeting panel for Orca
 
+We are building a version that records meetings right inside Orca. The current version only reads meeting files, and it is not in the Orca plugin directory yet.
+
 A small [Orca](https://github.com/stablyai/orca) plugin that adds one sidebar panel. It reads the
 meetings the [Deban Meeting](https://deban.app/meeting/) app exports, and subtitle or text transcripts
 from other tools. After a meeting you can hand one to your own coding agent: you look at everything
@@ -164,6 +166,10 @@ What it does **not** do:
 
 ### 中文摘要
 
+我们正在做能在 Orca 里直接开会录音的版本。现在的版本只能读会议文件，还没进 Orca 插件目录。
+
+我們正在做能在 Orca 裡直接開會錄音的版本。現在的版本只能讀會議檔案，還沒進 Orca 外掛目錄。
+
 这是 Orca 的一个侧边栏插件：读 Deban Meeting 导出的会议，也读别的工具的字幕和文字记录，会后可以把一场会议交给你自己的 agent。要先有 Orca 桌面版 1.4.323 以上和会议文件；要交给 agent，还要有装好并登录的 agent。开始用法：
 
 1. 在“设置 → 插件”里打开“插件系统”开关。
@@ -176,6 +182,8 @@ workspace；`agent:launch` 只用来启动你选的 agent。插件自己不联�
 交出去之前，请确认你有权把这份会议记录交给所选的服务商（记录里有别人的话）。
 
 ### 日本語の要約
+
+Orca の中でそのまま会議を録音できる版を開発しています。今の版は会議のファイルを読むだけで、Orca のプラグインカタログにはまだ載っていません。
 
 Orca のサイドバーに追加するプラグインです。Deban Meeting の書き出した会議や、ほかのツールの字幕・文字起こしを読み、会議の後で 1 件をご自分の agent に渡せます。必要なものは Orca デスクトップ版 1.4.323 以上と会議のファイルで、agent に渡す場合は、インストールしてサインイン済みの agent も必要です。使い始め：
 
