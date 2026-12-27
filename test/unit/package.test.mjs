@@ -46,7 +46,7 @@ test('the panel has no way to reach the network, to store data or to read markup
   for (const pattern of forbidden) assert.doesNotMatch(panel, pattern)
   const addresses = new Set(panel.match(/https?:\/\/[^\s'"`)]+/g))
   // Orca asks before it opens either; no provider's page is linked.
-  assert.deepEqual([...addresses].sort(), ['https://deban.app/meeting/', 'https://github.com/debanian/Deban'])
+  assert.deepEqual([...addresses].sort(), ['https://deban.app/meeting/', 'https://github.com/debanhq/deban-meeting'])
 })
 
 test('every language has every text, of the same kind', () => {

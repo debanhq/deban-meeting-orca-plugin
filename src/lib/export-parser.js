@@ -1,5 +1,5 @@
 // Reads the Markdown of Deban Meeting. Files that state a `deban_format` go to marked-format.js.
-// This file reads all others: what `export_md` produces in https://github.com/debanian/Deban (v1.0.2):
+// This file reads all others: what `export_md` produces in https://github.com/debanhq/deban-meeting (v1.0.2):
 // a title line, then optional sections in a fixed order, then the transcript. Each section is a
 // heading, an empty line and its items; each sentence of the transcript is followed by an empty line.
 //
