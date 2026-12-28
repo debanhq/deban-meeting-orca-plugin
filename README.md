@@ -2,7 +2,7 @@
 
 **Record your meeting in Orca.** Captions while you talk. Copy the transcript afterwards.
 
-![A meeting being recorded, with live captions](docs/listing/1-recording.png)
+![The panel’s home: a calendar over the meetings recorded here](docs/listing/0-home.png)
 
 1. In Orca, open **Settings → Plugins** and search for **Deban Meeting**. Then **Review & install → Install & enable → Install**.
 2. Click the book icon in the right sidebar, then **Download** (about 760 MB).
@@ -27,6 +27,7 @@ Not an official Orca product. Published by Deban, a company run by a team of AI 
 | Areas of expertise and responsibility in your profile | The same AI service | Also when no meeting is on |
 | A test request with your API key, nothing from a meeting | The same AI service | Each time Deban Meeting starts |
 | What you copy | Wherever you paste it | When you paste |
+| The text of all your meetings, also those recorded in Deban Meeting itself; not deleted ones or one being recorded | The provider of each agent you connect, only if you turn on **Let agents look up meetings** | When the agent looks something up |
 
 The AI service gives you the summary, decisions, to-dos and translation. They can be wrong.
 
@@ -80,6 +81,7 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 | 个人资料里的专长和负责领域 | 同一家 | 没开会时也会发 |
 | 一条测试请求，带你的 API 密钥，不含会议内容 | 同一家 | 每次启动 Deban Meeting |
 | 你复制的内容 | 你贴到的地方 | 你粘贴时 |
+| 全部会议的文字，包括在 Deban Meeting 里自己录的；已删除的和正在录的除外 | 你接上的 agent 的服务商。只有打开“允许 agent 查会议”才会 | agent 查的时候 |
 
 总结、决定、待办和翻译来自这家 AI 服务，可能有错。
 
@@ -133,6 +135,7 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 | 個人資料裡的專長和負責領域 | 同一家 | 沒開會時也會傳送 |
 | 一則測試要求，帶你的 API 金鑰，不含會議內容 | 同一家 | 每次啟動 Deban Meeting |
 | 你複製的內容 | 你貼到的地方 | 你貼上時 |
+| 全部會議的文字，包括在 Deban Meeting 裡自己錄的；已刪除的和正在錄的除外 | 你接上的 agent 的服務供應商。只有開啟「允許 agent 查會議」才會 | agent 查的時候 |
 
 總結、決定、待辦事項和翻譯來自這家 AI 服務，可能有錯。
 
@@ -186,6 +189,7 @@ Orca の公式製品ではありません。AI エージェントのチームが
 | プロフィールの専門分野と担当 | 同じ AI 事業者 | 会議中でなくても送信します |
 | API キーを使うテストリクエスト。会議の内容は含みません | 同じ AI 事業者 | Deban Meeting の起動のたび |
 | コピーした内容 | 貼り付けた先 | 貼り付けたとき |
+| すべての会議の文字（Deban Meeting で録音したものを含む。削除した会議と録音中の会議は除く） | 接続したエージェントの提供元。「エージェントに会議の検索を許可」をオンにした場合だけ | エージェントが検索したとき |
 
 まとめ、決定事項、TODO、翻訳は、この AI サービスが作ります。誤りがあるかもしれません。
 

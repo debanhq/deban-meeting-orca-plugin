@@ -15,6 +15,17 @@ const SOUND = ['microphone', 'computer']
 // The languages a meeting can be in, as Deban names them.
 export const MEETING_LANGUAGES = ['ja', 'zh', 'en']
 const tongueOf = (value) => (MEETING_LANGUAGES.includes(value) ? value : '')
+// A command goes to the clipboard and from there into a terminal: one line of plain text or none.
+const AGENTS = ['claude', 'codex', 'orca']
+const oneLine = (value) => typeof value === 'string' && value.length > 0 && value.length <= 4000 && !/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(value)
+// What Deban says of letting agents look up meetings, or null where it says nothing of it.
+export const agentOf = (said) => {
+  if (typeof said?.on !== 'boolean' || said.available !== true) return null
+  const commands = said.on && AGENTS.every((name) => oneLine(said.commands?.[name]))
+    ? Object.fromEntries(AGENTS.map((name) => [name, said.commands[name]]))
+    : null
+  return { on: said.on, problem: said.problem === 'move' ? 'move' : said.problem ? 'other' : '', ...(commands ? { commands } : {}) }
+}
 const MANIFEST = new URL('../../orca-plugin.json', import.meta.url)
 // The program the plugin started: Deban's own launcher, with the plugin's word after it.
 const STARTED_HERE = / --orca( |$)/
@@ -231,6 +242,8 @@ export function createSession(host, system = {}) {
   // as after Orca was started again and the recorder had gone by itself.
   let tongueKept
   let tongueRead = null
+  // The switch for agents, as Deban last said it, with the commands once it has given them.
+  let agent = null
   /** A yes pressed while something is under way: it goes with that, or is said to have started nothing. */
   function join(load, saves, tongue) {
     // A meeting is there, or Deban has been asked for one: that is what the page shows.
@@ -356,6 +369,9 @@ export function createSession(host, system = {}) {
     microphone = microphoneIn(status?.microphone) ?? microphone
     spokenIn = tongueOf(status?.meeting_language)
     noteTongue(takes.has('meeting_language'), spokenIn)
+    const said = takes.has('agent_access') ? agentOf(status?.agent_access) : null
+    // A status need not carry the commands: those given before stay while the switch stays on.
+    agent = said && said.on && !said.commands && agent?.commands ? { ...said, commands: agent.commands } : said
     quittable = status?.quittable === true
     // Somebody opened Deban meanwhile: it stays.
     if (!quittable) quitting = false
@@ -1225,6 +1241,8 @@ export function createSession(host, system = {}) {
     }
     if (action === 'disconnect') return takingDown(disconnect)
     if (action === 'update') return update()
+    if (action === 'agent_open') return openAgent()
+    if (action === 'agent_access') return setAgent(input?.on === true)
     if (action === 'models') {
       // The loop that is waiting for Deban asks for it.
       if (view.phase === 'models' || view.phase === 'setup') wantModels = true
@@ -1472,7 +1490,7 @@ export function createSession(host, system = {}) {
       if (holding) throw new DebanError(holding === 'recording' ? 'running' : holding)
     }
     // With what there was to download, so that the two sizes are told apart.
-    if (!confirmed) return { confirm: { ...(await installer.sizes()), ...(installer.offer()?.bytes ? { download: installer.offer().bytes } : {}) } }
+    if (!confirmed) return { confirm: { ...(await installer.sizes()), ...(installer.offer()?.bytes ? { download: installer.offer().bytes } : {}), ...(own && (await installer.agentOn?.()) ? { agent: true } : {}) } }
     if (up) {
       run += 1
       // Asked to quit and still there: why is not known.
@@ -1514,6 +1532,24 @@ export function createSession(host, system = {}) {
     return deban === 'own' && Boolean(offered) && Boolean(appVersion) && !newEnough(appVersion, offered.version)
   }
 
+  // The switch is worked only in the copy the plugin downloaded.
+  async function setAgent(on) {
+    if (!call || !own || !takes.has('agent_access')) return
+    agent = agentOf(await call('POST', '/v1/setup/agent_access', { on }))
+  }
+  /** The page about agents is opened: its copy is started where it is gone, and read again. */
+  async function openAgent() {
+    await lookAround()
+    if (BUSY.has(view.phase)) return
+    if (!(await listening())) {
+      if (!own || undoing || !(await remembered())) return
+      await startBehind()
+    }
+    if (!(await ownStatus())) return
+    // Already on: the commands are given in answer to the switch being set, to what it is already.
+    if (own && agent?.on && !agent.problem && !agent.commands) await setAgent(true)
+  }
+
   /** Throws where the running downloaded copy may not be ended now: recording, unsaved, opened. */
   async function mayEnd() {
     if (!(await installer.running())) return false
@@ -1545,7 +1581,7 @@ export function createSession(host, system = {}) {
     } catch (error) {
       if (stale(mine)) return
       lastStatus = error instanceof DebanError ? error.status : 0
-      return set('idle', { note: ['running', 'app_open', 'unsaved', 'noAnswer'].includes(error.code) ? 'updateBusy' : error.code === 'noSpace' ? 'updateNoSpace' : 'updateFailed' })
+      return set('idle', { note: error.code === 'app_open' ? 'updateOpened' : ['running', 'unsaved', 'noAnswer'].includes(error.code) ? 'updateBusy' : error.code === 'noSpace' ? 'updateNoSpace' : 'updateFailed' })
     } finally {
       await lookAtDownload()
     }
@@ -1562,9 +1598,9 @@ export function createSession(host, system = {}) {
     await lookAround()
     if (BUSY.has(view.phase) || !outdated()) return
     // Said before anything is fetched, where it could not be changed now anyway.
-    const barred = await mayEnd().then(() => false, () => true)
+    const barred = await mayEnd().then(() => '', (error) => (error.code === 'app_open' ? 'updateOpened' : 'updateBusy'))
     if (BUSY.has(view.phase)) return
-    if (barred) return set('idle', { note: 'updateBusy' })
+    if (barred) return set('idle', { note: barred })
     wanted = false
     forgetClick()
     reopening = null
@@ -1669,7 +1705,7 @@ export function createSession(host, system = {}) {
       // The page saying a yes was not used is in front of the person.
       if (seen === true) unwarn('unstarted')
       const start = rev === revision && Number.isInteger(from) && from >= 0 ? from : 0
-      return { ok: true, machine: machine(), ...view, ...(unstarted ? { unstarted } : {}), ...(unsure ? { unsure } : {}), ...(typeof savingShown() === 'boolean' ? { savesAudio: savingShown() } : {}), ...(deban ? { deban } : {}), ...tongueShown(), ...(START_PAGE.has(view.phase) && outdated() ? { update: { bytes: installer.offer().bytes } } : {}), ...(appName ? { appName } : {}), ...(leftover && view.phase === 'idle' ? { leftover } : {}), downloaded, page: downloadPage, own, connected: keyKept, answerIn, aiPending, ...(fault ? { fault } : {}), ...(microphone ? { microphone } : {}), ...(startProblem && view.phase === 'idle' ? startProblem : {}), quit: quittable && ours, quitting, rev: revision, from: start, lines: lines.slice(start, start + PANEL_LINES) }
+      return { ok: true, machine: machine(), ...view, ...(unstarted ? { unstarted } : {}), ...(unsure ? { unsure } : {}), ...(typeof savingShown() === 'boolean' ? { savesAudio: savingShown() } : {}), ...(deban ? { deban } : {}), ...tongueShown(), ...(answering && keyKept ? (own && agent ? { agent } : { agentElsewhere: true }) : {}), ...(START_PAGE.has(view.phase) && outdated() ? { update: { bytes: installer.offer().bytes } } : {}), ...(appName ? { appName } : {}), ...(leftover && view.phase === 'idle' ? { leftover } : {}), downloaded, page: downloadPage, own, connected: keyKept, answerIn, aiPending, ...(fault ? { fault } : {}), ...(microphone ? { microphone } : {}), ...(startProblem && view.phase === 'idle' ? startProblem : {}), quit: quittable && ours, quitting, rev: revision, from: start, lines: lines.slice(start, start + PANEL_LINES) }
     },
 
     act,
@@ -1725,7 +1761,7 @@ export function createSession(host, system = {}) {
         try {
           // Past every line: what is asked for is what is said about the meeting.
           const page = await call('GET', `/v1/meeting/${id}?after=999999999`)
-          known.set(id, { ...(page.title ? { title: page.title } : {}), ...(Number.isFinite(page.duration) ? { duration: page.duration } : {}), lineCount: page.line_count })
+          known.set(id, { ...(page.title ? { title: page.title } : {}), ...(typeof page.title_by === 'string' ? { titleBy: page.title_by } : {}), ...(Number.isFinite(page.started_at) ? { startedAt: page.started_at } : {}), ...(Number.isFinite(page.duration) ? { duration: page.duration } : {}), lineCount: page.line_count })
         } catch {
           // Deleted in Deban, or of an earlier connection: listed by its time, as before.
         }
@@ -1794,10 +1830,12 @@ export function createSession(host, system = {}) {
     here,
 
     /** The recording page is opened: a Deban let go of is started again, with nothing that records. */
-    async wake() {
+    // `names`: the home page has meetings whose names it could not read, so the plugin's own copy,
+    // gone by itself, is started for that, with nothing that records.
+    async wake({ names = false } = {}) {
       here()
       await lookAround()
-      if (!letGo) {
+      if (!letGo && !(names && own && !undoing)) {
         // Read again over the connection there is, with nothing opened: the page may be drawn before
         // anything else has asked, and the setting it shows may have been changed in Deban's window.
         if (!BUSY.has(view.phase) && view.phase !== 'setup' && (await ownStatus())) inLanguage()
@@ -1806,7 +1844,11 @@ export function createSession(host, system = {}) {
       if (BUSY.has(view.phase) || view.phase === 'setup') return
       letGo = false
       const at = run
-      if (!(await remembered()) || (await listening())) return
+      if (!(await remembered())) return
+      if (await listening()) {
+        if (await ownStatus()) inLanguage()
+        return
+      }
       // Something else was asked for meanwhile: it starts Deban itself.
       if (at !== run) return
       // Only started, behind whatever page is up: nothing is under way that a click would meet.

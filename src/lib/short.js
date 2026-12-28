@@ -41,6 +41,7 @@ const KINDS = {
   sh_h_other: ['warn', 'live_fail_other live_act_failed live_fail_disconnect new_restartAppOpen'],
   sh_f_language: ['warn', 'live_note_pickLanguage'],
   sh_f_check: ['warn', 'live_note_checkLanguage live_note_languageElsewhere'],
+  sh_i_quit: ['download', 'live_note_updateOpened'],
   sh_i_update: ['download', 'live_note_updateBusy live_note_updateFailed live_note_updateNoSpace'],
   // A question the system is asking is waited for.
   s_waitingAllow: ['info', 'sound_computer_waiting']

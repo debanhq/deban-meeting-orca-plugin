@@ -27,7 +27,11 @@ When you’re not using it, you can choose **Disconnect** in the panel’s **…
 1. **Record.** Ask everyone in the meeting first, then press **All agreed, start**. Your microphone and your Mac’s sound are recorded, so the other people on a call are recorded too. Without the microphone permission, what you say is not written down. The screen is not recorded.
 2. **Follow the captions.** They appear in the panel while people talk. You can pause and resume.
 3. **Read and copy.** After the meeting, the transcript is in the panel. If you set up an AI service in Deban Meeting, you also get a summary, decisions and to-dos. AI can miss things or get them wrong, so check them against the transcript. Copy what you need and paste it where you want it, for example to your agent. Where it goes from there is up to you.
-4. **Go back to earlier meetings.** Open one you recorded from this panel before and read it again.
+4. **Go back to earlier meetings.** The panel’s home page is a calendar over the meetings you recorded from
+   this panel, with a dot under each day that has one. Press a day to see only that day, and again to see
+   all of them; press the month to see the whole month. Press a meeting to read it again. It lists the
+   newest 100. Meetings you record in Deban Meeting’s own window are not on it. To show their names, the
+   panel may start the Deban Meeting it downloaded; nothing is recorded.
 
 The transcript is kept in Deban Meeting on your Mac. The sound is not saved unless you turn on **Save sound**. Without an AI service, the plugin and Deban Meeting do not send your meeting text anywhere. If you set one up and agree to its use, meeting text goes to that provider during the meeting, and again afterwards.
 
@@ -96,6 +100,35 @@ computer, and make sure you have the right to: the text holds other people's wor
 meeting into an agent, something said in it could steer the agent: read what you paste. The plugin and
 Deban Meeting have no tracking.
 
+## Letting agents look up meetings
+
+Off until you turn it on. It is the same switch as in Deban Meeting’s settings, and it works on the same
+meetings. In the panel: **… → Let agents look up meetings**. With the Deban Meeting the plugin downloaded,
+version 1.0.7 or later, the switch is there, with a button that copies the command for Claude Code, Codex
+or Orca; you paste and run it yourself. With an earlier version, or a desktop app you installed yourself,
+the panel opens Deban Meeting, where the switch is in the settings. The plugin runs no command and connects
+no agent.
+
+**One exception to “the plugin sends your meeting to no one”:** with the switch on and an agent connected,
+that agent can look up the text of all your meetings, not only the ones the panel lists: those you record in
+Deban Meeting itself too. Deleted ones and one still being recorded are left out. The
+text it finds is sent to the agent’s provider and is then handled under that provider’s terms. Sound and
+voiceprints are not given to it.
+
+Before you turn it on:
+
+- What other people say in a meeting also reaches the agent, and it may contain instructions. Deban Meeting
+  labels it as a meeting record, not instructions, but can’t guarantee that the agent won’t follow them. Take
+  extra care with agents that can run commands or send messages.
+- An agent may put meeting content where other people can see it. Orca bots, for example, reply in issues
+  and chats.
+- It is one switch for all agents. Once it is on, every agent connected on this computer can look up your
+  meetings.
+
+**To turn it off,** use the same switch. What has already been read can’t be taken back. **Delete the
+recorder** also stops agents from looking meetings up, unless you have a Deban Meeting 1.0.6 or later of
+your own on this Mac.
+
 ## What it downloads and starts, and how to remove it
 
 The plugin downloads nothing until you press **Download**. If a recent enough Deban Meeting
@@ -157,6 +190,12 @@ then delete this one folder, and nothing else around it.
 **Install**, and **Install** again when Orca asks whether you trust the publisher. Then review what the
 plugin asks for and choose **Enable plugin**. You can also install it with
 `orca plugin install debanhq/deban-meeting-orca-plugin`.
+
+**To update a plugin added from a Git URL:** Orca shows no update for it. Add it again: **Add plugin**,
+then **From a Git URL…**, with the same address, followed by `#v` and the version if you want a certain one.
+Confirm that you trust the publisher again, then choose **Enable plugin**: it comes in disabled. Do not
+remove it first. Removing also deletes what the plugin keeps: the list of meetings you recorded here, its
+connection and your sound choice. The meetings themselves stay in Deban Meeting.
 
 **From a folder** (a copy of this repository on your computer):
 
@@ -300,9 +339,21 @@ a GitHub-hosted Mac.
 1. **录音。** 先问过所有参会者，再点“都同意，开始”。你的麦克风和电脑里的声音都会录，所以对方说的话也会录到。没给麦克风权限，你自己说的话就不会记下来。不录屏幕。
 2. **看字幕。** 大家说话时，字幕就显示在面板里。可以暂停，也可以继续。
 3. **看记录，复制。** 散会后，文字记录就在面板里。在 Deban Meeting 里设置过 AI 服务的，还有总结、决定和待办。AI 可能有漏、有错，请对着文字记录看一遍。要用的复制走，贴到你想贴的地方，例如贴给你的 agent。贴到哪里，由你决定。
-4. **翻看以前的会议。** 以前从这个面板录的会，打开就能再看。
+4. **翻看以前的会议。** 面板首页是一张日历和从这个面板录过的会，有会的日子下面有个点。点一天只看那天，再点一次看全部；点月份看整月。点一场会就能再看。最多列最近的 100 场；在 Deban Meeting 自己窗口里录的会不在上面。为了显示会议名字，面板可能启动插件下载的那份 Deban Meeting，不会录音。
 
 文字记录留在这台 Mac 上的 Deban Meeting 里。声音默认不保存，要留就打开“保存声音”。没设置 AI 服务的话，插件和 Deban Meeting 不会把会议文字发到任何地方；设置了并同意使用的话，开会中就会把会议文字发给那家服务商，散会后再发一次。
+
+**允许 agent 查会议。** 默认关闭，和 Deban Meeting 设置里是同一个开关、同一份会议。在面板里：“… → 允许 agent 查会议”。用插件下载的、1.0.7 或更新版本的 Deban Meeting 时，开关就在这一页，还有把命令复制给 Claude Code、Codex、Orca 的按钮，命令由你自己粘贴运行；更早的版本或你自己装的桌面版，面板会打开 Deban Meeting，到它的设置里开。插件不运行任何命令，也不替你接 agent。
+
+**例外：** 开了这个开关并接上 agent 后，它能查到全部会议的文字，不只是面板列出的那些，你在 Deban Meeting 里自己录的也能查到；已删除的和正在录的除外。它查到的文字会发给它的服务商，之后按对方的条款处理。声音和声纹不会给它。开之前请知道：
+
+- 会上别人说的话也会进到 agent 里，其中可能夹着指令。Deban Meeting 会标明这些是会议记录、不是指令，但不能保证 agent 不照做。能执行命令或发消息的 agent，要特别留意。
+- agent 可能把会议内容写到别人看得见的地方，例如 Orca 的 bot 会在 issue 或聊天里回复。
+- 这是一个总开关。打开后，这台电脑上接了它的 agent 都能查。
+
+**要关掉：** 还用这个开关。已经查走的内容收不回来。点“删除录音程序”后 agent 也查不了，除非这台 Mac 上还有你自己装的 1.0.6 或更新的 Deban Meeting。
+
+**从 Git 地址装的怎么更新：** Orca 不会提示更新。用同一个地址再装一次：“添加插件 → 从 Git URL…”，想要某个版本就在地址后面加 `#v` 和版本号。要再确认一次信任发布者，装完是关着的，点“启用插件”。不要先移除：移除会删掉插件记着的东西（在这里录过的会议列表、连接和保存声音的选择）。会议本身在 Deban Meeting 里不会丢。
 
 这不是 Orca 官方产品，Orca 的开发方没有参与制作、审查或推荐。由 Deban 发布，Deban 是一家由 AI 团队运营的公司。
 
@@ -338,9 +389,21 @@ Deban Meeting 防不住你电脑上同一账号下的恶意程序，它们有可
 1. **錄音。** 先問過所有與會者，再按「都同意，開始」。你的麥克風和電腦裡的聲音都會錄，所以對方說的話也會錄到。沒給麥克風權限，你自己說的話就不會記下來。不錄螢幕。
 2. **看字幕。** 大家說話時，字幕就顯示在面板裡。可以暫停，也可以繼續。
 3. **看記錄，複製。** 散會後，逐字稿就在面板裡。在 Deban Meeting 裡設定過 AI 服務的，還有總結、決定和待辦事項。AI 可能有漏、有錯，請對著逐字稿看一遍。要用的複製走，貼到你想貼的地方，例如貼給你的 agent。貼到哪裡，由你決定。
-4. **翻看以前的會議。** 以前從這個面板錄的會議，打開就能再看。
+4. **翻看以前的會議。** 面板首頁是一張日曆和從這個面板錄過的會議，有會議的日子下面有個點。按一天只看那天，再按一次看全部；按月份看整月。按一場會議就能再看。最多列最近的 100 場；在 Deban Meeting 自己視窗裡錄的會議不在上面。為了顯示會議名稱，面板可能啟動外掛程式下載的那份 Deban Meeting，不會錄音。
 
 逐字稿留在這台 Mac 上的 Deban Meeting 裡。聲音預設不儲存，要留就打開「儲存聲音」。沒設定 AI 服務的話，外掛程式和 Deban Meeting 不會把會議文字傳送到任何地方；設定了並同意使用的話，開會中就會把會議文字傳送給那家服務供應商，散會後再傳送一次。
+
+**允許 agent 查會議。** 預設關閉，和 Deban Meeting 設定裡是同一個開關、同一份會議。在面板裡：「… → 允許 agent 查會議」。用外掛程式下載的、1.0.7 或更新版本的 Deban Meeting 時，開關就在這一頁，還有把指令複製給 Claude Code、Codex、Orca 的按鈕，指令由你自己貼上執行；更早的版本或你自己安裝的桌面版，面板會打開 Deban Meeting，到它的設定裡開。外掛程式不執行任何指令，也不替你接 agent。
+
+**例外：** 開了這個開關並接上 agent 後，它能查到全部會議的文字，不只是面板列出的那些，你在 Deban Meeting 裡自己錄的也能查到；已刪除的和正在錄的除外。它查到的文字會傳送給它的服務供應商，之後依對方的條款處理。聲音和聲紋不會給它。開之前請留意：
+
+- 會議上別人說的話也會進到 agent 裡，其中可能夾帶指令。Deban Meeting 會標明這些是會議記錄、不是指令，但不能保證 agent 不照做。能執行指令或傳送訊息的 agent，要特別留意。
+- agent 可能把會議內容寫到別人看得到的地方，例如 Orca 的 bot 會在 issue 或聊天裡回覆。
+- 這是一個總開關。開啟後，這台電腦上接了它的 agent 都能查。
+
+**要關掉：** 一樣用這個開關。已經查走的內容收不回來。按「刪除錄音程式」後 agent 也查不了，除非這台 Mac 上還有你自己安裝的 1.0.6 或更新的 Deban Meeting。
+
+**從 Git 網址安裝的怎麼更新：** Orca 不會提示更新。用同一個網址再裝一次：「新增外掛程式 → 從 Git URL…」，想要某個版本就在網址後面加 `#v` 和版本號。要再確認一次信任發布者，裝完是停用的，按「啟用外掛程式」。不要先移除：移除會刪掉外掛程式記著的東西（在這裡錄過的會議清單、連接和儲存聲音的選擇）。會議本身在 Deban Meeting 裡不會遺失。
 
 這不是 Orca 官方產品，Orca 的開發方沒有參與製作、審查或推薦。由 Deban 發布，Deban 是一家由 AI 團隊營運的公司。
 
@@ -376,9 +439,21 @@ Orca で会議を録音。字幕を見ながら進め、終わったら必要な
 1. **録音する。** 先に参加者全員の同意を得てから、「全員同意、開始」を押します。マイクの音声と Mac で再生される音声を録音するため、相手の発言も録音されます。マイクを許可していない場合、ご自身の発言は文字になりません。画面は録画しません。
 2. **字幕を見る。** 会議中の発言が、パネルに字幕で表示されます。一時停止と再開もできます。
 3. **読んで、コピーする。** 会議が終わると、文字起こしをパネルで読めます。Deban Meeting で AI サービスを設定している場合は、まとめ、決定事項、TODO も表示されます。AI の内容には抜けや誤りがあるかもしれないので、文字起こしと照らし合わせて確認してください。必要な部分をコピーして、agent とのチャットなど、好きな場所に貼り付けられます。どこに貼り付けるかは、ご自身で決めてください。
-4. **以前の会議を読み返す。** 以前にこのパネルから録音した会議を開いて、もう一度読めます。
+4. **以前の会議を読み返す。** パネルのホームは、このパネルから録音した会議のカレンダーと一覧です。会議がある日には点が付きます。日付を押すとその日だけを表示し、もう一度押すとすべて表示します。月を押すと 1 か月分を表示します。会議を押すと読み返せます。一覧は新しいものから 100 件までです。Deban Meeting のウィンドウで録音した会議は表示されません。会議の名前を表示するために、プラグインがダウンロードした Deban Meeting を起動することがあります。録音はしません。
 
 文字起こしは、この Mac の Deban Meeting に残ります。音声は、「音声を保存」をオンにしない限り保存しません。AI サービスを設定していなければ、プラグインと Deban Meeting が会議の文字起こしを外部に送信することはありません。設定して利用に同意している場合は、会議中にその AI 事業者へ送信され、終了後にもう一度送信されます。
+
+**エージェントに会議の検索を許可する。** 初期状態はオフです。Deban Meeting の設定にあるものと同じスイッチで、同じ会議が対象です。パネルでは「… → エージェントに会議の検索を許可」を開きます。プラグインがダウンロードした Deban Meeting 1.0.7 以降では、このページにスイッチと、Claude Code、Codex、Orca 用のコマンドをコピーするボタンがあります。コマンドはご自身で貼り付けて実行します。それより前のバージョンや、ご自分でインストールしたデスクトップ版では、パネルから Deban Meeting を開き、その設定でオンにします。プラグインはコマンドを実行せず、エージェントの接続もしません。
+
+**例外：** スイッチをオンにしてエージェントを接続すると、エージェントはすべての会議の文字を検索できます。パネルに表示される会議だけでなく、Deban Meeting で録音した会議も対象です。削除した会議と録音中の会議は除きます。検索で取得した文字は、そのエージェントの提供元に送信され、その後は提供元の規約に従って扱われます。音声と声紋は渡しません。オンにする前に：
+
+- 会議でほかの人が話した内容もエージェントに渡り、その中に指示が紛れていることがあります。Deban Meeting は、これは会議の記録であり指示ではないと明記して渡しますが、エージェントが従わないとは保証できません。コマンドの実行やメッセージの送信ができるエージェントでは、特にご注意ください。
+- エージェントが、会議の内容をほかの人にも見える場所に書き込むことがあります。たとえば、Orca の bot は issue やチャットに返信します。
+- この設定は全体に適用されます。オンにすると、このコンピューターで接続したすべてのエージェントが検索できます。
+
+**オフにするには：** 同じスイッチを使います。すでに取得された内容は取り消せません。「録音プログラムを削除」を押すと、エージェントも検索できなくなります。ご自分でインストールした Deban Meeting 1.0.6 以降がこの Mac にある場合は除きます。
+
+**Git URL から追加した場合の更新：** Orca に更新の通知は出ません。同じアドレスでもう一度追加します。「プラグインを追加 → Git URL から…」を開き、特定のバージョンにするにはアドレスの後ろに `#v` とバージョン番号を付けます。発行元を信頼するかをもう一度確認し、追加後は無効になっているので「プラグインを有効にする」を押します。先に削除しないでください。削除すると、プラグインが保存しているもの（ここで録音した会議の一覧、接続、音声保存の選択）も消えます。会議そのものは Deban Meeting に残ります。
 
 Orca の公式製品ではありません。Orca の開発元は、制作、審査、推奨のいずれも行っていません。AI エージェントのチームが運営する会社 Deban が公開しています。
 

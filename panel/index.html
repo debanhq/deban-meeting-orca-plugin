@@ -467,6 +467,58 @@ details.script .cap { margin-top: 10px; padding: 0; }
 .progress-row .progress { flex: 1; }
 .sources { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--text2); text-align: center; }
 
+/* The home page: notes, a calendar that keeps its height, the list, and the button at the foot. */
+.home-notes { flex: none; max-height: 45%; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 0; }
+.home-cal { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 12px 12px 0; }
+.cal { padding: 8px 8px 8px; }
+.cal-head { display: flex; align-items: center; gap: 2px; min-height: 28px; padding: 0 0 4px 4px; }
+.cal-head .sp { flex: 1; }
+.panel .cal-head .gone { visibility: hidden; }
+.panel .cal-head .icon-btn:disabled { opacity: .3; background: none; }
+.panel .cal-month { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 2px 4px; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.cal-grid .dow { font-size: 11px; color: var(--text2); line-height: 18px; }
+.panel .cal-grid .day { position: relative; min-width: 0; height: 32px; padding: 0 0 5px; border: 0; border-radius: 9px; background: none; font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.panel .cal-grid .day:hover:enabled { background: var(--surface2); }
+.cal-grid .day i { position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+.panel .cal-grid .day.sel, .panel .cal-grid .day.sel:hover { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.cal-grid .day.sel i { background: var(--on-accent); }
+.panel .cal-grid .day.now { box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 700; }
+.panel .cal-grid .day:disabled { background: none; color: color-mix(in srgb, var(--text2) 45%, transparent); cursor: default; }
+.cal.whole .cal-grid .day { height: 30px; }
+.panel .cal-grid .day.gone { visibility: hidden; }
+#recent { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.day-head { font-size: 12px; font-weight: 700; color: var(--text2); margin: 4px 2px 0; }
+.panel .meet { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); text-align: left; font-weight: 400; }
+.panel .meet:hover { background: var(--surface2); }
+.meet time, .meet .long { flex: none; font-size: 11.5px; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.meet .name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meet .name.unnamed { color: var(--text2); font-weight: 500; }
+.meet .rec-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+.meet.going .name { color: var(--red-ink); }
+.day-none { display: flex; justify-content: center; margin: 0; padding: 28px 8px; color: var(--dim); }
+.panel .foot .btn.rec { flex: 1; }
+.panel .foot .btn.rec.going { background: var(--red-soft); color: var(--red-ink); border: 0; box-shadow: none; font-variant-numeric: tabular-nums; }
+
+/* The page about agents. */
+.agent-card { display: flex; flex-direction: column; gap: 8px; }
+.agent-card .switch > span { text-wrap: balance; }
+.agents { display: flex; flex-direction: column; gap: 8px; }
+.panel .agents .btn { width: 100%; justify-content: flex-start; }
+.panel .btn.agent.done > svg { color: var(--green-ink); }
+
+@container panel (max-width: 269px) {
+  .home-notes { padding: 8px 8px 0; }
+  .home-cal { padding: 8px 8px 0; }
+  .cal { padding: 6px 3px; }
+  .panel .cal-grid .day, .cal.whole .cal-grid .day { height: 28px; font-size: 11.5px; border-radius: 7px; }
+  .cal-grid .day i { bottom: 2px; }
+  .panel .meet { flex-wrap: wrap; row-gap: 1px; padding: 8px 9px; }
+  .meet .name { order: -1; flex: 1 0 100%; }
+  .meet .rec-dot { order: -1; }
+  .meet.going .name { flex: 1 1 0; }
+}
+
 /* The meeting's language: a globe and one button for each. */
 .tongues { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .tongues .globe { flex: none; display: flex; color: var(--text2); }
@@ -509,6 +561,8 @@ details.script .cap { margin-top: 10px; padding: 0; }
 .nosource { color: var(--amber-ink); }
 .script { padding: 8px 12px; }
 .script ol { display: flex; flex-direction: column; }
+/* Japanese breaks between phrases where the engine can. */
+html[lang='ja'] .agent-card .short { word-break: auto-phrase; }
 </style>
 <main id="app"><p>This panel needs the Orca desktop app.</p></main>
 <!-- Every icon the panel draws. A copy is taken of one; nothing is read from text. -->
@@ -528,6 +582,10 @@ details.script .cap { margin-top: 10px; padding: 0; }
 <svg data-icon="upload" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4.5M7 9l5-4.5L17 9"/><path d="M4.5 16v3.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V16"/></svg>
 <svg data-icon="edit" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.5L20 8.5a2.1 2.1 0 0 0-3-3L5.5 17z"/><path d="m14.5 8 2.5 2.5"/></svg>
 <svg data-icon="trash" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.5 3.5h5M7 6.5 8 21h8l1-14.5"/><path d="M10 10.5v6M14 10.5v6"/></svg>
+<svg data-icon="up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
+<svg data-icon="down" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+<svg data-icon="today" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.2" r="2.2" fill="currentColor" stroke="none"/></svg>
+<svg data-icon="terminal" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="m7.5 9.5 3 2.5-3 2.5M13 15h4"/></svg>
 <svg data-icon="back" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
 <svg data-icon="next" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
 <svg data-icon="warn" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v4.5M12 17.6v.1"/></svg>
@@ -702,6 +760,7 @@ const KINDS = {
   sh_h_other: ['warn', 'live_fail_other live_act_failed live_fail_disconnect new_restartAppOpen'],
   sh_f_language: ['warn', 'live_note_pickLanguage'],
   sh_f_check: ['warn', 'live_note_checkLanguage live_note_languageElsewhere'],
+  sh_i_quit: ['download', 'live_note_updateOpened'],
   sh_i_update: ['download', 'live_note_updateBusy live_note_updateFailed live_note_updateNoSpace'],
   // A question the system is asking is waited for.
   s_waitingAllow: ['info', 'sound_computer_waiting']
@@ -743,6 +802,66 @@ function createPresence({ say, page, frame, now = () => Date.now() }) {
   tick()
   return tick
 }
+
+// ---- src/lib/calendar.js
+// The home page's days: all in this computer's time zone. A day is named 'YYYY-MM-DD'. Dates are
+// built at noon, so that a day when the clock is moved is still one day.
+const pad2 = (n) => String(n).padStart(2, '0')
+
+const dayKey = (date) => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`
+const dayOf = (seconds) => dayKey(new Date(seconds * 1000))
+const dateOf = (key) => {
+  const [year, month, day] = key.split('-').map(Number)
+  return new Date(year, month - 1, day, 12)
+}
+const addDays = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, 12)
+// Monday first.
+const mondayOf = (date) => addDays(date, -((date.getDay() + 6) % 7))
+
+/** The seven days of the week that holds this one. */
+const weekOf = (date) => Array.from({ length: 7 }, (_, at) => addDays(mondayOf(date), at))
+/** Six weeks that hold the month, so that the calendar is as tall for every month. */
+const monthGrid = (year, month) => Array.from({ length: 42 }, (_, at) => addDays(mondayOf(new Date(year, month, 1, 12)), at))
+/** A month as one number, to step through and to compare. */
+const monthNumber = (date) => date.getFullYear() * 12 + date.getMonth()
+
+/** By day, the newest day first and the newest meeting of a day first. Those with no time come last. */
+function byDay(entries) {
+  const timed = entries.filter((entry) => Number.isFinite(entry.startedAt)).sort((a, b) => b.startedAt - a.startedAt)
+  const days = []
+  for (const entry of timed) {
+    const key = dayOf(entry.startedAt)
+    if (days.at(-1)?.key !== key) days.push({ key, entries: [] })
+    days.at(-1).entries.push(entry)
+  }
+  const untimed = entries.filter((entry) => !Number.isFinite(entry.startedAt))
+  return untimed.length ? [...days, { key: '', entries: untimed }] : days
+}
+
+// The time and the first words, as Deban writes an 'auto' title; and the time alone as it names a
+// meeting nothing was said in, or, before it said who named a meeting, any meeting not renamed.
+const STAMP = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} /
+const UNNAMED = /^(会议|會議|会議|Meeting) \d{4}-\d{2}-\d{2} \d{2}:\d{2}( ?[(（][^)）]*[)）])?$/
+
+/**
+ * What a row calls a meeting, with no date or time that stands beside it already; '' where it has no
+ * name of its own, or none that was read.
+ */
+function meetingName({ title, titleBy } = {}) {
+  if (typeof title !== 'string' || !title) return ''
+  if (titleBy === '') return ''
+  if (titleBy === 'ai' || titleBy === 'user') return title
+  if (titleBy === 'auto') return title.replace(STAMP, '')
+  // A Deban that does not say who named it.
+  return UNNAMED.test(title) ? '' : title.replace(STAMP, '')
+}
+
+const clockOf = (seconds) => {
+  const at = new Date(seconds * 1000)
+  return `${pad2(at.getHours())}:${pad2(at.getMinutes())}`
+}
+/** Whole minutes, at least one for a meeting that has any length. */
+const minutesOf = (seconds) => (Number.isFinite(seconds) && seconds > 0 ? Math.max(1, Math.round(seconds / 60)) : 0)
 
 // ---- src/lib/i18n-record.js
 // Words of the recording page. Draft wording.
@@ -818,6 +937,19 @@ const RECORD_STRINGS = {
     live_note_checkLanguage: 'Recording hasn’t started. Check the meeting language, then press start again.',
     live_note_languageElsewhere: `Recording hasn’t started. ${APP.en} can’t take the meeting language from here. Set it in ${APP.en}, then press start again.`,
     live_note_languageNotSaved: `${APP.en} couldn’t save the meeting language, so recording was not started.`,
+    agent_title: 'Let agents look up meetings',
+    agent_sentence: 'They can search all meetings; the text goes to the agent’s provider.',
+    agent_copy: (name) => `Copy the command for ${name}`,
+    agent_openApp: `Set it up in ${APP.en}`,
+    agent_clearToo: 'Agents will no longer be able to look up meetings.',
+    cal_meeting: 'Meeting',
+    cal_today: 'Back to today',
+    cal_prev: 'Previous month',
+    cal_next: 'Next month',
+    cal_noneThatDay: 'No meetings that day',
+    cal_count: (n) => `meetings: ${n}`,
+    cal_minutes: (n) => `${n} min`,
+    live_note_updateOpened: `Quit ${APP.en}, then update.`,
     live_note_updateBusy: 'The recorder was in use, so it wasn’t replaced. The old one still works.',
     live_note_updateFailed: 'The recorder wasn’t replaced. The old one still works.',
     live_note_updateNoSpace: 'There isn’t enough disk space to update. The old recorder still works.',
@@ -948,6 +1080,7 @@ const RECORD_STRINGS = {
     sh_f_busy: "Couldn’t start; may still be recording",
     sh_f_check: "Check the language, then start",
     sh_f_language: "Pick a language first",
+    sh_i_quit: `Quit ${APP.en}, then update`,
     sh_i_update: "Not updated; the old one works",
     sh_f_switch: "Didn’t start, check Save sound",
     sh_h_running: "Recording. End it first",
@@ -1104,6 +1237,19 @@ const RECORD_STRINGS = {
     live_note_checkLanguage: '还没开始录音。看一下会议语言，再点开始。',
     live_note_languageElsewhere: `还没开始录音。这里改不了 ${APP.zh} 的会议语言，请到 ${APP.zh} 里选好，再点开始。`,
     live_note_languageNotSaved: `${APP.zh} 存不下会议语言，所以没有开始录音。`,
+    agent_title: '允许 agent 查会议',
+    agent_sentence: '能查全部会议，文字会发给 agent 的服务商。',
+    agent_copy: (name) => `复制给 ${name} 的命令`,
+    agent_openApp: `打开 ${APP.zh} 去设置`,
+    agent_clearToo: 'agent 也查不了会议了。',
+    cal_meeting: '会议',
+    cal_today: '回到今天',
+    cal_prev: '上个月',
+    cal_next: '下个月',
+    cal_noneThatDay: '那天没有会议',
+    cal_count: (n) => `${n} 场`,
+    cal_minutes: (n) => `${n} 分`,
+    live_note_updateOpened: `请退出 ${APP.zh}，再更新。`,
     live_note_updateBusy: '录音程序正在用，这次没换。旧的照常能用。',
     live_note_updateFailed: '这次没换成。旧的录音程序照常能用。',
     live_note_updateNoSpace: '磁盘空间不够，没换。旧的录音程序照常能用。',
@@ -1234,6 +1380,7 @@ const RECORD_STRINGS = {
     sh_f_busy: "这次没开成，可能还在录",
     sh_f_check: "看看语言，再开始",
     sh_f_language: "先选会议语言",
+    sh_i_quit: `退出 ${APP.zh} 再更新`,
     sh_i_update: "没换成，旧的能用",
     sh_f_switch: "没开始录，看看开关",
     sh_h_running: "正在录，先结束会议",
@@ -1390,6 +1537,19 @@ const RECORD_STRINGS = {
     live_note_checkLanguage: '録音はまだ始まっていません。会議の言語を確認して、もう一度開始を押してください。',
     live_note_languageElsewhere: `録音はまだ始まっていません。ここからは ${APP.ja} の会議の言語を変えられません。${APP.ja} で選んでから、もう一度開始を押してください。`,
     live_note_languageNotSaved: `${APP.ja} が会議の言語を保存できなかったため、録音を開始していません。`,
+    agent_title: 'エージェントに会議の検索を許可',
+    agent_sentence: 'すべての会議を検索でき、文字はエージェントの提供元に送信されます。',
+    agent_copy: (name) => `${name} 用のコマンドをコピー`,
+    agent_openApp: `${APP.ja} で設定する`,
+    agent_clearToo: 'エージェントも会議を検索できなくなります。',
+    cal_meeting: '会議',
+    cal_today: '今日に戻る',
+    cal_prev: '前の月',
+    cal_next: '次の月',
+    cal_noneThatDay: 'この日の会議はありません',
+    cal_count: (n) => `${n}件`,
+    cal_minutes: (n) => `${n}分`,
+    live_note_updateOpened: `${APP.ja} を終了してから更新してください。`,
     live_note_updateBusy: '録音プログラムを使用中のため、入れ替えていません。今のものはそのまま使えます。',
     live_note_updateFailed: '入れ替えできませんでした。今の録音プログラムはそのまま使えます。',
     live_note_updateNoSpace: 'ディスクの空き容量が足りないため、入れ替えていません。今の録音プログラムはそのまま使えます。',
@@ -1520,6 +1680,7 @@ const RECORD_STRINGS = {
     sh_f_busy: "開始できず、録音中かも",
     sh_f_check: "言語を確認して開始",
     sh_f_language: "先に言語を選択",
+    sh_i_quit: "終了してから更新",
     sh_i_update: "更新できず、今のまま使えます",
     sh_f_switch: "録音は未開始、保存設定を確認",
     sh_h_running: "録音中。先に会議を終了",
@@ -1682,6 +1843,19 @@ const HANT = {
   live_note_checkLanguage: '還沒開始錄音。看一下會議語言，再按開始。',
   live_note_languageElsewhere: `還沒開始錄音。這裡改不了 ${APP['zh-Hant']} 的會議語言，請到 ${APP['zh-Hant']} 裡選好，再按開始。`,
   live_note_languageNotSaved: `${APP['zh-Hant']} 存不下會議語言，所以沒有開始錄音。`,
+  agent_title: '允許 agent 查會議',
+  agent_sentence: '能查全部會議，文字會傳送給 agent 的服務供應商。',
+  agent_copy: (name) => `複製給 ${name} 的指令`,
+  agent_openApp: `打開 ${APP['zh-Hant']} 去設定`,
+  agent_clearToo: 'agent 也查不了會議了。',
+  cal_meeting: '會議',
+  cal_today: '回到今天',
+  cal_prev: '上個月',
+  cal_next: '下個月',
+  cal_noneThatDay: '那天沒有會議',
+  cal_count: (n) => `${n} 場`,
+  cal_minutes: (n) => `${n} 分`,
+  live_note_updateOpened: `請退出 ${APP['zh-Hant']}，再更新。`,
   live_note_updateBusy: '錄音程式正在使用，這次沒換。舊的照常能用。',
   live_note_updateFailed: '這次沒換成。舊的錄音程式照常能用。',
   live_note_updateNoSpace: '磁碟空間不夠，沒換。舊的錄音程式照常能用。',
@@ -1817,6 +1991,7 @@ const HANT = {
   sh_f_busy: "這次沒開成，可能還在錄",
   sh_f_check: "看看語言，再開始",
   sh_f_language: "先選會議語言",
+  sh_i_quit: `退出 ${APP['zh-Hant']} 再更新`,
   sh_i_update: "沒換成，舊的能用",
   sh_f_switch: "沒開始錄，看看開關",
   sh_h_running: "正在錄，先結束會議",
@@ -2188,6 +2363,266 @@ function createAfter({ h, t, render, openApp, icon = () => null, tone = speakerT
   }
 }
 
+// ---- src/calendar-view.js
+// The home page's calendar over the list of meetings recorded from here: one week, or the whole
+// month, with a dot under each day that has a meeting. Only today and earlier days can be picked.
+// Every name of a meeting reaches the page as text.
+
+function createCalendar({ h, t, language, icon, render, open, now = () => Date.now() }) {
+  // The day whose meetings alone are listed, or '' for all of them; and the month shown whole, as one
+  // number, or null while one week is shown.
+  let picked = ''
+  let month = null
+
+  const today = () => dayKey(new Date(now()))
+  const home = () => {
+    picked = ''
+    month = null
+  }
+  const redraw = (id) => {
+    render()
+    if (id) globalThis.document?.getElementById(id)?.focus({ preventScroll: true })
+  }
+  const format = (date, options) => new Intl.DateTimeFormat(language(), options).format(date)
+  const weekdays = () => weekOf(dateOf(today())).map((date) => (language() === 'en' ? format(date, { weekday: 'short' }).slice(0, 2) : format(date, { weekday: 'narrow' })))
+
+  const monthName = (number) => {
+    const date = new Date(Math.floor(number / 12), number % 12, 1, 12)
+    const thisYear = date.getFullYear() === new Date(now()).getFullYear()
+    return format(date, { month: language() === 'en' ? 'long' : 'short', ...(thisYear ? {} : { year: 'numeric' }) })
+  }
+  // Over a day's rows: the day and weekday, with the month, and the year, only where they are others.
+  const dayName = (key) => {
+    const date = dateOf(key)
+    const current = dateOf(today())
+    if (monthNumber(date) === monthNumber(current)) {
+      const weekday = format(date, { weekday: 'short' })
+      if (language() === 'ja') return `${date.getDate()}日(${weekday})`
+      if (language() === 'en') return `${weekday} ${date.getDate()}`
+      return `${date.getDate()} 日 ${weekday}`
+    }
+    return format(date, { month: 'short', day: 'numeric', weekday: 'short', ...(date.getFullYear() === current.getFullYear() ? {} : { year: 'numeric' }) })
+  }
+
+  const small = (id, name, label, run, { disabled = false, hidden = false } = {}) => {
+    const made = h('button', { type: 'button', class: hidden ? 'icon-btn gone' : 'icon-btn', id, 'aria-label': label, title: label, onclick: run }, icon(name, 16))
+    made.disabled = disabled || hidden
+    return made
+  }
+
+  /** `entries`: the meetings listed, each with `startedAt` where known. */
+  function calendar(entries) {
+    const todays = today()
+    const current = dateOf(todays)
+    const dotted = new Map()
+    for (const entry of entries) {
+      if (!Number.isFinite(entry.startedAt)) continue
+      const key = dayOf(entry.startedAt)
+      dotted.set(key, (dotted.get(key) ?? 0) + 1)
+    }
+    const oldest = [...dotted.keys()].sort()[0]
+    const first = Math.min(oldest ? monthNumber(dateOf(oldest)) : monthNumber(current), monthNumber(current))
+    const whole = month !== null
+    const shownMonth = whole ? month : monthNumber(dateOf(picked || todays))
+    const away = (picked !== '' && picked !== todays) || (whole && month !== monthNumber(current))
+
+    const cell = (date, at, dates) => {
+      const key = dayKey(date)
+      const outside = whole && monthNumber(date) !== month
+      const chosen = !outside && key === (picked || todays)
+      const count = outside ? 0 : dotted.get(key) ?? 0
+      const made = h(
+        'button',
+        {
+          type: 'button',
+          // A last week wholly of the next month is not drawn, and keeps its place.
+          class: ['day', chosen ? 'sel' : '', key === todays && !chosen ? 'now' : '', whole && dates.slice(at - (at % 7), at - (at % 7) + 7).every((day) => monthNumber(day) !== month) ? 'gone' : ''].filter(Boolean).join(' '),
+          id: outside ? undefined : `day-${key}`,
+          'data-day': key,
+          'aria-label': `${format(date, { month: 'long', day: 'numeric', weekday: 'short' })}${count ? ` · ${t('cal_count', count)}` : ''}`,
+          'aria-pressed': String(picked === key),
+          onclick: () => {
+            // Pressed again, all of them are listed again. The calendar stays as tall as it was.
+            picked = picked === key ? '' : key
+            redraw(`day-${key}`)
+          }
+        },
+        h('span', {}, String(date.getDate())),
+        count ? h('i', { 'aria-hidden': 'true' }) : null
+      )
+      made.disabled = outside || key > todays
+      return made
+    }
+
+    const title = h(
+      'button',
+      {
+        type: 'button',
+        class: 'cal-month',
+        id: 'cal-month',
+        'aria-expanded': String(whole),
+        onclick: () => {
+          month = whole ? null : shownMonth
+          redraw('cal-month')
+        }
+      },
+      monthName(shownMonth),
+      icon(whole ? 'up' : 'down', 14)
+    )
+    const step = (by) => () => {
+      month += by
+      redraw(by < 0 ? 'cal-prev' : 'cal-next')
+    }
+    return h(
+      'section',
+      { class: whole ? 'card cal whole' : 'card cal', id: 'calendar' },
+      h(
+        'div',
+        { class: 'cal-head' },
+        whole ? small('cal-prev', 'back', t('cal_prev'), step(-1), { disabled: month <= first }) : null,
+        title,
+        whole ? small('cal-next', 'next', t('cal_next'), step(1), { disabled: month >= monthNumber(current) }) : null,
+        h('span', { class: 'sp' }),
+        // Always there, so that the calendar is as tall with it as without.
+        small('cal-today', 'today', t('cal_today'), () => {
+          home()
+          redraw('cal-month')
+        }, { hidden: !away })
+      ),
+      h(
+        'div',
+        { class: 'cal-grid' },
+        weekdays().map((name) => h('span', { class: 'dow', 'aria-hidden': 'true' }, name)),
+        (whole ? monthGrid(Math.floor(month / 12), month % 12) : weekOf(dateOf(picked || todays))).map(cell)
+      )
+    )
+  }
+
+  const row = (entry, recording) => {
+    const name = meetingName(entry)
+    const minutes = minutesOf(entry.duration)
+    return h(
+      'li',
+      {},
+      h(
+        'button',
+        { type: 'button', class: recording ? 'meet going' : 'meet', id: `recent-${entry.id}`, 'data-meeting': entry.id, onclick: () => open(entry.id) },
+        h('time', {}, Number.isFinite(entry.startedAt) ? clockOf(entry.startedAt) : ''),
+        recording ? h('span', { class: 'rec-dot', 'aria-hidden': 'true' }) : null,
+        h('span', { class: name || recording ? 'name' : 'name unnamed' }, recording ? t('live_recording') : name || t('cal_meeting')),
+        recording || !minutes ? null : h('span', { class: 'long' }, t('cal_minutes', minutes))
+      )
+    )
+  }
+
+  /**
+   * The rows, under their days: of every day, or of the one picked. A picked day with nothing has a
+   * grey picture and no words. `live`: the meeting being recorded now, if one is.
+   */
+  function list(entries, live) {
+    const days = byDay(entries).filter((day) => !picked || day.key === picked)
+    if (!days.length) return picked ? h('p', { class: 'day-none', id: 'day-none', role: 'img', 'aria-label': t('cal_noneThatDay'), title: t('cal_noneThatDay') }, icon('wave', 32)) : null
+    return h(
+      'ul',
+      { id: 'recent' },
+      days.flatMap((day) => [
+        day.key ? h('li', {}, h('h2', { class: 'day-head' }, dayName(day.key))) : null,
+        ...day.entries.map((entry) => row(entry, entry.id === live))
+      ])
+    )
+  }
+
+  return {
+    calendar,
+    list,
+    /** Back to today, with everything listed: as when a meeting is begun. */
+    home,
+    /** What a redraw depends on. */
+    state: () => [today(), picked, month]
+  }
+}
+
+// ---- src/agent-view.js
+// The page about letting agents look up meetings: the switch Deban Meeting's own settings have, and
+// the command for each agent, to be copied. The panel runs nothing and shows no command: what Deban
+// gives is put on the clipboard as it is.
+const AGENTS = [['claude', 'Claude Code'], ['codex', 'Codex'], ['orca', 'Orca']]
+
+function createAgentPage({ h, t, icon, render, shown, ask, copy, announce, head, refused }) {
+  // Which agent's command was copied last: its button shows a tick.
+  let copied = ''
+
+  const copyButton = ([key, name], command) => {
+    const done = copied === key
+    const label = t('agent_copy', name)
+    return h(
+      'button',
+      {
+        type: 'button',
+        class: done ? 'btn agent done' : 'btn agent',
+        id: `agent-copy-${key}`,
+        'aria-label': label,
+        title: label,
+        onclick: () => {
+          if (!copy(command)) return
+          copied = key
+          announce(t('copy_done'))
+          render()
+          globalThis.document?.getElementById(`agent-copy-${key}`)?.focus({ preventScroll: true })
+        }
+      },
+      icon(done ? 'check' : 'copy', 16),
+      h('span', {}, name)
+    )
+  }
+
+  function switchCard(agent) {
+    const box = h('input', {
+      type: 'checkbox',
+      id: 'agent-switch',
+      role: 'switch',
+      'aria-describedby': 'agent-note',
+      onchange: (event) => {
+        copied = ''
+        void ask('record.act', { action: 'agent_access', on: event.target.checked })
+      }
+    })
+    box.checked = agent.on
+    return [
+      h(
+        'section',
+        { class: 'card pad agent-card' },
+        h('label', { class: 'switch' }, icon('terminal', 18), h('span', {}, t('agent_title')), box),
+        // Said before it is turned on as well: where the words of a meeting go.
+        h('p', { class: 'short', id: 'agent-note' }, t('agent_sentence'))
+      ),
+      agent.on && agent.commands ? h('div', { class: 'card pad agents', id: 'agent-commands' }, AGENTS.map((each) => copyButton(each, agent.commands[each[0]]))) : null
+    ]
+  }
+
+  const openSettings = () =>
+    h('button', { type: 'button', class: 'btn', id: 'agent-open-app', onclick: () => ask('record.act', { action: 'show' }) }, t('agent_openApp'))
+
+  return {
+    open() {
+      copied = ''
+      // Read again from Deban, which is started for it where it is the plugin's own and gone.
+      void ask('record.act', { action: 'agent_open' })
+    },
+    state: () => [copied],
+    page() {
+      const { agent, agentElsewhere, connected, deban } = shown()
+      // Where the switch cannot be worked from here, it is worked in Deban's own window.
+      const body = agent
+        ? switchCard(agent)
+        : agentElsewhere || !connected || deban !== 'own'
+          ? [openSettings()]
+          : [h('p', { class: 'wait', id: 'agent-wait', role: 'status' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), t('s_preparing')), openSettings()]
+      return [head(), h('div', { class: 'scroll' }, refused(), body)]
+    }
+  }
+}
+
 // ---- src/record-view.js
 // The recording pages: what Deban is doing, the captions and a few buttons, and what the home page
 // says of them. All of it comes from the plugin's process, which is the only one that talks to Deban.
@@ -2205,7 +2640,7 @@ const SLOW_TICKS = 20
 // How long a button that copied shows that it did.
 const COPIED_MS = 1500
 
-function createRecord({ h, t, language, render, leave, address, icon = () => null, enter = () => {}, copy = () => false, announce = () => {}, settle = 600, endWait = 10_000 }) {
+function createRecord({ h, t, language, render, leave, address, icon = () => null, enter = () => {}, copy = () => false, announce = () => {}, now, enterAgent = () => {}, settle = 600, endWait = 10_000 }) {
   let shown = { phase: 'idle' }
   let rev = -1
   let count = 0
@@ -2271,6 +2706,35 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
   let alsoModels = false
 
   const request = (name, input) => window.orca.plugin.request(name, input)
+  const cal = createCalendar({
+    h,
+    t,
+    language,
+    icon,
+    render,
+    now,
+    open: (id) => {
+      dismissed = -1
+      enter()
+      void ask('record.open', { id })
+    }
+  })
+  // The recorder was asked to start so that the names of the meetings can be read; how many times
+  // the list is asked again while it does.
+  let woken = false
+  let again = 0
+  const agent = createAgentPage({
+    h,
+    t,
+    icon,
+    render,
+    shown: () => shown,
+    ask: (name, input) => ask(name, input),
+    copy: (text) => copy(text),
+    announce,
+    head: () => topBar(h, icon, { back: leave, backLabel: t('backToList').replace(/^‹\s*/, ''), heading: PANEL_NAME }),
+    refused: () => refused()
+  })
   const after = createAfter({ h, t, render, icon, tone: (name) => tone(name), copy: (text) => copy(text), openApp: () => ask('record.act', { action: 'show' }) })
 
   // Opened with no Deban Meeting found and no earlier meeting: straight to what would be downloaded.
@@ -2293,12 +2757,29 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
     before.elsewhere = meetings?.ok === true && meetings.elsewhere === true
     // A recorder left alone is not asked for the titles: those already shown stay, in this page only.
     for (const entry of listed) {
-      if (entry.title) titles.set(entry.id, { title: entry.title, duration: entry.duration })
+      if (entry.title || typeof entry.titleBy === 'string') titles.set(entry.id, { title: entry.title, titleBy: entry.titleBy, duration: entry.duration })
       else if (!meetings.unread) titles.delete(entry.id)
     }
     before.meetings = listed.map((entry) => (entry.title || !titles.has(entry.id) ? entry : { ...entry, ...titles.get(entry.id) }))
+    nameThem()
     render()
     welcome()
+  }
+
+  // Where a meeting's name was not read because the recorder is not running, it is started, with
+  // nothing recorded, and the list asked for again while it comes up. Once for this load.
+  function nameThem() {
+    if (!atHome || woken || !before.meetings.some((entry) => !entry.title && typeof entry.titleBy !== 'string')) return
+    woken = true
+    void Promise.resolve(request('record.wake', { names: true })).catch(() => {})
+    const later = () => {
+      again += 1
+      if (again > 5) return
+      setTimeout(() => {
+        if (atHome && before.meetings.some((entry) => !entry.title && typeof entry.titleBy !== 'string')) void choices().then(later)
+      }, again * 1500).unref?.()
+    }
+    later()
   }
 
   const line = (entry) => caption(h, t, entry, tone)
@@ -2349,7 +2830,7 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
   const signature = () =>
     JSON.stringify([shown.phase, shown.code, shown.why, shown.note, shown.version, shown.actionFailed,
       shown.meeting?.state, shown.meeting?.complete, shown.meeting?.reason, shown.meeting?.inDeban, shown.meeting?.title,
-      shown.meeting?.missing, shown.meeting?.pauses?.length, shown.meeting?.hasAudio, shown.savesAudio, shown.meetingLanguage, shown.languageInDeban, shown.update?.bytes, tongue, shown.deban, linking, shown.meeting?.recordingFailed, shown.meeting?.recordingInCopy, shown.meeting?.recordingCopyPartial, shown.meeting?.recordingSaved, shown.meeting?.recordingStoppedAt, shown.meeting?.linesUnsaved, shown.meeting?.computerSilent, shown.downloaded,
+      shown.meeting?.missing, shown.meeting?.pauses?.length, shown.meeting?.hasAudio, shown.savesAudio, shown.meetingLanguage, shown.languageInDeban, shown.update?.bytes, tongue, shown.deban, cal.state(), shown.agent, shown.agentElsewhere, agent.state(), linking, shown.meeting?.recordingFailed, shown.meeting?.recordingInCopy, shown.meeting?.recordingCopyPartial, shown.meeting?.recordingSaved, shown.meeting?.recordingStoppedAt, shown.meeting?.linesUnsaved, shown.meeting?.computerSilent, shown.downloaded,
       shown.meeting?.recordingHeld, shown.meeting?.recordingFromCopy, shown.appName, shown.setup && [shown.setup.ready, shown.setup.permissions, shown.setup.models?.state, shown.setup.models?.reason, Math.floor((shown.setup.models?.done ?? 0) / 1e6)], shown.problem, shown.needBytes, shown.own, shown.answerIn, shown.leftover?.id, shown.held, shown.unstarted, shown.unsure, shown.quiet,
       shown.connected, shown.fault, shown.microphone, micWaiting(), shown.code === 'noAnswer', refusal, confirming, deleting, dismissed, parting, restarting, beginning, ending, details, copiedKey, sources, Math.floor((shown.done ?? 0) / 1e6), count > 0, soundSignature()])
   function redraw() {
@@ -2818,40 +3299,6 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
   const when = (seconds) =>
     new Date(seconds * 1000).toLocaleString(language(), { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
 
-  // The meetings recorded from here: name, date and how long, as far as they are known.
-  const recent = () =>
-    before.meetings.length
-      ? h(
-          'ul',
-          { id: 'recent' },
-          before.meetings.map((entry) => {
-            const date = entry.startedAt ? when(entry.startedAt) : entry.id.slice(0, 8)
-            const title = typeof entry.title === 'string' ? entry.title : ''
-            const facts = [title ? date : '', Number.isFinite(entry.duration) && entry.duration > 0 ? meetingTime(entry.duration) : ''].filter(Boolean)
-            return h(
-              'li',
-              {},
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'mrow',
-                  id: `recent-${entry.id}`,
-                  'data-meeting': entry.id,
-                  onclick: () => {
-                    dismissed = -1
-                    enter()
-                    void ask('record.open', { id: entry.id })
-                  }
-                },
-                h('span', { class: 'tile' }, icon('wave', 18)),
-                h('span', { class: 'main' }, h('span', { class: 'name' }, title || date), facts.length ? h('span', { class: 'meta' }, facts.join(' · ')) : null),
-                icon('next', 14)
-              )
-            )
-          })
-        )
-      : null
   const LINKING = ['checking', 'opening', 'pairing']
   // Only to list: Deban is started and connected to, and no meeting is asked for.
   const link = () => {
@@ -2952,6 +3399,8 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
       'section',
       { class: 'card pad', id: 'live-clear-confirm' },
       h('p', { class: 'short' }, t('live_clear_confirm')),
+      // The command an agent runs points into what is about to be deleted.
+      confirming.agent ? h('p', { class: 'short', id: 'live-clear-agent' }, t('agent_clearToo')) : null,
       confirming.models ? h('label', { class: 'check' }, box, h('span', {}, t('live_clear_models', megabytes(confirming.modelBytes)))) : null,
       why ? fold('live-clear-why', why) : null,
       h(
@@ -3533,7 +3982,12 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
     /** Begins another: the ended meeting is put away, and found again among the recent ones. */
     putAway() {
       if (shown.phase === 'ended') dismissed = onPage()
+      // A meeting begun now is today's: the calendar goes back there.
+      cal.home()
     },
+    /** The page about letting agents look up meetings. */
+    agentPage: () => agent.page(),
+    openAgent: () => agent.open(),
     /** What the home page shows of recording. */
     home() {
       const phase = pagePhase()
@@ -3562,15 +4016,19 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
               }
             }
           : null,
+        shown.deban && shown.deban !== 'none' ? { id: 'agent-access', label: t('agent_title'), run: () => enterAgent() } : null,
         shown.downloaded ? { id: 'live-clear', label: t('live_clear'), run: () => ask('record.clear') } : null
       ].filter(Boolean)
       return {
+        // Something is being recorded: the button says so, and leads to it.
+        live: Boolean(meeting) && !paused && !off && !quiet,
         label: [icon(shape, 18), h('span', {}, words)],
         menu,
         // In place of the list where it is empty.
         empty: nothingListed(),
         notes: [linkNote(), doubtNote(), allowNote(), failedNote(), idleNote(), leftoverCard(), refused(), faultNote(), partingBox(), clearBox()],
-        recent: recent()
+        calendar: cal.calendar(before.meetings),
+        recent: cal.list(before.meetings, meeting?.id)
       }
     }
   }
@@ -3661,22 +4119,17 @@ function unsupportedView(why) {
   ]
 }
 
+// What is said of something that went wrong stands above the calendar, which keeps its height
+// whichever day is picked; the list under it scrolls, and the button to record stays at the foot.
 function listView() {
   const home = record.home()
+  const notes = home.notes.filter(Boolean)
   return [
     brand(moreMenu(home.menu)),
-    h(
-      'div',
-      { class: 'scroll' },
-      home.notes,
-      h('section', { class: 'card start' }, h('button', { type: 'button', class: 'btn primary big', id: 'record', onclick: openRecord }, home.label)),
-      h(
-        'section',
-        { class: 'card rows', 'aria-labelledby': 'recent-title' },
-        h('div', { class: 'section-head' }, h('h2', { id: 'recent-title' }, t('app_recentMeetings'))),
-        home.recent ?? home.empty
-      )
-    )
+    notes.length ? h('div', { class: 'home-notes' }, notes) : null,
+    h('div', { class: 'home-cal' }, home.calendar),
+    h('div', { class: 'scroll', 'aria-label': t('app_recentMeetings'), role: 'region' }, home.recent ?? home.empty),
+    h('footer', { class: 'foot' }, h('button', { type: 'button', class: home.live ? 'btn big rec going' : 'btn primary big rec', id: 'record', onclick: openRecord }, home.label))
   ]
 }
 
@@ -3690,6 +4143,7 @@ const record = createRecord({
   render: () => render(),
   // A meeting chosen on the home page is shown on the recording page.
   enter: () => openRecord(false),
+  enterAgent: () => openAgent(),
   copy: (text) => copyText(text),
   announce,
   leave: () => leaveRecord(),
@@ -3767,6 +4221,15 @@ function moreMenu(entries) {
   return wrap
 }
 
+// Reached from the "…" menu, and left as the recording page is.
+function openAgent() {
+  state.listScroll = scrolled()?.scrollTop ?? 0
+  state.view = 'agent'
+  render()
+  record.openAgent()
+  byId('heading').focus({ preventScroll: true })
+}
+
 function openMenu(open, back) {
   state.menu = open
   const list = byId('more-menu')
@@ -3820,7 +4283,7 @@ function render() {
   // Until the plugin has said whether this computer can record, nothing to press is drawn.
   const machine = hosted() ? record.machine() : 'browser'
   const page = machine === null ? 'waiting' : machine ? 'unsupported' : state.view
-  const build = { waiting: () => [brand()], unsupported: () => unsupportedView(machine), list: listView, record: record.page }[page]
+  const build = { waiting: () => [brand()], unsupported: () => unsupportedView(machine), list: listView, record: record.page, agent: record.agentPage }[page]
   // The same page drawn again: what the person is in keeps the keyboard, the caret and the place.
   const again = drawnPage === page
   const held = again && view.contains(document.activeElement) ? document.activeElement : null
@@ -3864,7 +4327,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && state.menu) return openMenu(false, true)
   // Escape also cancels an input method's composition.
   if (event.key !== 'Escape' || event.isComposing || event.target.matches('textarea')) return
-  if (state.view === 'record') leaveRecord()
+  if (state.view === 'record' || state.view === 'agent') leaveRecord()
 })
 
 // Orca's language arrives just after the panel loads, together with the first theme event.

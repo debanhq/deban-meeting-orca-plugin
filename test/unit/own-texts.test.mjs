@@ -17,7 +17,9 @@ const LANGUAGES = ['zh', 'ja', 'en']
 test('no sentence but the ones for an app that was there says to quit it and open it again', () => {
   for (const language of LANGUAGES) {
     const wrong = Object.entries(STRINGS[language])
-      .filter(([key, value]) => !key.endsWith('_theirs') && saysSo(String(value)))
+      // The one case where quitting it is right: the person opened the fetched copy themselves, and
+      // it is not replaced while their window has it.
+      .filter(([key, value]) => !key.endsWith('_theirs') && !['live_note_updateOpened', 'sh_i_quit'].includes(key) && saysSo(String(value)))
       .map(([key]) => key)
     assert.deepEqual(wrong, [], language)
     // The check sees such a sentence where there is one.

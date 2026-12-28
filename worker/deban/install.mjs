@@ -16,6 +16,8 @@ import { appPlaces, findApp, REQUIREMENT, supportFolder } from './machine.mjs'
 export const NEEDED_BYTES = 2_500_000_000
 const MAX_HOPS = 5
 // Passing names of this module's own, left over only where a download was cut off.
+// Deban's program that agents start to look up meetings, inside its app.
+const QUERY_PROGRAM = path.join('Contents', 'Resources', 'backend', 'approot', 'app', 'agent_mcp.pyc')
 const LEFTOVER = /^\.(download|mount|staging|old)-[0-9a-f]{16}(\.dmg)?$/
 // Deban's models, inside its models folder, and the files each is made of (its app/models.py): the
 // speech model, and the one that tells voices apart, fetched only for those who agreed to that.
@@ -61,6 +63,32 @@ export function createInstaller({
   const app = path.join(home, BUILD.appName)
 
   const exists = async (target) => Boolean(await stat(target).catch(() => null))
+
+  // The process numbers, one for each program file of the app that lsof lists as running (0 where it
+  // names none), or null where the list cannot be trusted.
+  async function programs(fields) {
+    let open
+    try {
+      open = String(await run('/usr/sbin/lsof', ['-nP', '-d', 'txt', fields], { LC_ALL: 'en_US.UTF-8' }))
+    } catch (error) {
+      // A list that ends with a complaint (an exit number) is still a list.
+      open = String(error?.stdout ?? '')
+      if (!open || typeof error?.code !== 'number') return null
+    }
+    const found = []
+    let pid = 0
+    for (const line of open.split('\n')) {
+      if (/^p\d+$/.test(line)) pid = Number(line.slice(1))
+      else if (unescaped(line).startsWith(`n${app}${path.sep}`)) found.push(pid)
+    }
+    return found
+  }
+  const commandOf = async (pid) => String(await run('/bin/ps', ['-ww', '-o', 'command=', '-p', String(pid)], { LC_ALL: 'en_US.UTF-8' }).catch(() => '')).trim()
+  // Started by an agent with this file of the app's as its program.
+  const isQuery = (command) => {
+    const program = path.join(app, QUERY_PROGRAM)
+    return command.includes(`${program} `) || command.endsWith(program)
+  }
 
   async function detach(mount) {
     await run('/usr/bin/hdiutil', ['detach', mount, '-force']).catch(() => {})
@@ -249,41 +277,42 @@ export function createInstaller({
         ? { version: release.version, bytes: release.size, modelBytes: BUILD.modelBytes, host: new URL(release.url).host }
         : null,
 
+    /** Whether the person has let agents look up meetings: Deban's own switch, read from its settings. */
+    async agentOn() {
+      try {
+        return JSON.parse(await readFile(path.join(path.dirname(models), 'config.json'), 'utf8')).agent_access === true
+      } catch {
+        return false
+      }
+    },
+
     /** Whether there is something of this plugin's to clear. */
     present: () => exists(app),
 
     /** What a download that was cut off left. */
     sweep,
 
-    /** Whether any program of the downloaded app is running, whether or not it listens. */
+    /**
+     * Whether any program of the downloaded app is running, whether or not it listens. The program
+     * an agent has started to look up meetings is not one: it records nothing and holds nothing that
+     * would be lost, so it neither keeps the app from being changed nor is ever ended.
+     */
     async running() {
       if (!(await exists(app))) return false
-      let open
-      try {
-        open = String(await run('/usr/sbin/lsof', ['-nP', '-d', 'txt', '-Fn'], { LC_ALL: 'en_US.UTF-8' }))
-      } catch (error) {
-        // A list that ends with a complaint (an exit number) is still a list. One that was cut
-        // short, or none at all, says nothing: then nothing is removed.
-        open = String(error?.stdout ?? '')
-        if (!open || typeof error?.code !== 'number') return true
+      const found = await programs('-Fpn')
+      // A list cut short, or none at all, says nothing: then nothing is removed.
+      if (!found) return true
+      for (const pid of found) {
+        if (!(pid > 1) || !isQuery(await commandOf(pid))) return true
       }
-      return open.split('\n').some((line) => unescaped(line).startsWith(`n${app}${path.sep}`))
+      return false
     },
 
     /** The programs of the downloaded app that are running, each with its command line. */
     async processes() {
-      const open = String(await run('/usr/sbin/lsof', ['-nP', '-d', 'txt', '-Fpn'], { LC_ALL: 'en_US.UTF-8' })
-        .catch((error) => error?.stdout ?? ''))
-      const found = new Set()
-      let pid = 0
-      for (const line of open.split('\n')) {
-        if (/^p\d+$/.test(line)) pid = Number(line.slice(1))
-        else if (pid > 1 && unescaped(line).startsWith(`n${app}${path.sep}`)) found.add(pid)
-      }
-      return Promise.all([...found].map(async (each) => ({
-        pid: each,
-        command: String(await run('/bin/ps', ['-ww', '-o', 'command=', '-p', String(each)]).catch(() => '')).trim()
-      })))
+      const found = await programs('-Fpn')
+      const all = await Promise.all([...new Set(found ?? [])].filter((pid) => pid > 1).map(async (pid) => ({ pid, command: await commandOf(pid) })))
+      return all.filter(({ command }) => !isQuery(command))
     },
 
     /** The process of the run the person has opened, as the app noted it, or 0. */

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- **A calendar on the home page:** the meetings you recorded from the panel by day, with a dot under each day
+  that has one, a week at a time or the whole month. It shows the newest 100. To show their names, the panel
+  may start the Deban Meeting it downloaded; nothing is recorded.
+- **Let agents look up meetings,** off until you turn it on, under **…** in the panel. With Deban Meeting
+  1.0.7 or later that the plugin downloaded, the switch and the commands are there; otherwise the panel opens
+  Deban Meeting.
+- **Updating and deleting the recorder** work while an agent has the program for looking up meetings open.
+- Where the recorder can’t be updated because you opened it yourself, the panel now says to quit it first.
+
 ## 0.3.2
 
 - The description in Orca’s plugin list is now also in Chinese and Japanese. Nothing else changed.

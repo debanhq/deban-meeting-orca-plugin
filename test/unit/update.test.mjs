@@ -196,7 +196,8 @@ test('opened by the person meanwhile, the old one is left running', async (t) =>
   x.fake.state.quittable = false
   await x.made.act('update')
   await settled(x)
-  assert.equal(x.made.state().note, 'updateBusy')
+  // Said what to do: closing its window is not enough.
+  assert.equal(x.made.state().note, 'updateOpened')
   assert.deepEqual([x.world.downloads, x.fake.state.quits], [0, 0])
 })
 

@@ -7,6 +7,8 @@ export const SENT = {
     // Of one phase or another.
     // The language of meetings, where Deban takes one from here or has its own window for it; a newer recorder to fetch.
     'meetingLanguage', 'languageInDeban', 'update',
+    // The switch that lets agents look up meetings, where it is worked here, or that it is not.
+    'agent', 'agentElsewhere',
     'meeting', 'offer', 'least', 'version', 'why', 'code', 'bytes', 'problem', 'needBytes', 'note', 'done', 'total', 'setup', 'held', 'unstarted', 'unsure', 'quiet', 'savesAudio', 'deban',
     // Added to the answer of a click that was not carried out, or needs a yes first.
     'actionFailed', 'confirm'],

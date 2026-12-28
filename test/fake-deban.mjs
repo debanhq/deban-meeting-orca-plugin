@@ -10,6 +10,9 @@ const mac = (secret, ...parts) => createHmac('sha256', secret).update(parts.join
 const sha256 = (data) => createHash('sha256').update(data).digest('hex')
 const hex = (bytes = 16) => randomBytes(bytes).toString('hex')
 
+// Stand-ins for what an agent is told to run: words that run nothing.
+export const AGENT_STAND_INS = { claude: 'stand-in words for Claude Code', codex: 'stand-in words for Codex', orca: 'stand-in words for Orca' }
+
 export async function startFakeDeban({ pairFolder, port = 0 } = {}) {
   const problems = []
   const requests = []
@@ -83,7 +86,9 @@ export async function startFakeDeban({ pairFolder, port = 0 } = {}) {
     const lines = meeting.lines.filter((line) => line.id > after)
     return {
       id, state: meeting.state, reason: meeting.reason ?? null, complete: meeting.state === 'final', title: meeting.title,
-      started_at: meeting.startedAt, duration: null, line_count: meeting.lines.length, lines: lines.slice(0, fake.pageLines),
+      started_at: meeting.startedAt, duration: meeting.duration ?? null, line_count: meeting.lines.length,
+      // As Deban 1.0.6: who named it.
+      ...(state.features?.includes('title_by') ? { title_by: meeting.titleBy ?? '' } : {}), lines: lines.slice(0, fake.pageLines),
       more: lines.length > fake.pageLines, alerts: [], recording_failed: meeting.recordingFailed,
       // Left out, as by a Deban from before them, unless the test says.
       ...(meeting.inCopy === undefined ? {} : { recording_in_copy: meeting.inCopy, recording_copy_partial: meeting.copyPart === true }),
@@ -119,7 +124,9 @@ export async function startFakeDeban({ pairFolder, port = 0 } = {}) {
         ...(state.features ? { features: state.features, ai_pending: state.aiPending === true } : {}),
         ...(state.features?.includes('saved_audio') ? { saves_audio: state.savesAudio === true } : {}),
         // As Deban 1.0.6: empty only where nobody picked one and the system's is none of the three.
-        ...(state.features?.includes('meeting_language') ? { meeting_language: state.meetingLanguage ?? '' } : {})
+        ...(state.features?.includes('meeting_language') ? { meeting_language: state.meetingLanguage ?? '' } : {}),
+        // As Deban 1.0.7: the switch that lets agents look up meetings. The commands come only with a change.
+        ...(state.features?.includes('agent_access') ? { agent_access: { available: true, on: state.agentOn === true, problem: state.agentProblem ?? '' } } : {})
       }
     }
     if (method === 'POST' && path === '/v1/models/download') {
@@ -145,6 +152,14 @@ export async function startFakeDeban({ pairFolder, port = 0 } = {}) {
       state.savesAudio = JSON.parse(body).on
       state.posted.push([path, JSON.parse(body)])
       return { saves_audio: state.savesAudio }
+    }
+    if (method === 'POST' && path === '/v1/setup/agent_access') {
+      if (!state.features?.includes('agent_access')) throw refuse(404, 'not_found')
+      const { on } = JSON.parse(body)
+      state.posted.push([path, JSON.parse(body)])
+      if (state.agentRefusal) throw refuse(507, state.agentRefusal)
+      state.agentOn = on === true
+      return { available: true, on: state.agentOn, problem: state.agentProblem ?? '', commands: state.agentOn && !state.agentProblem ? AGENT_STAND_INS : {} }
     }
     if (method === 'GET' && path === '/v1/meetings') {
       if (!state.features?.includes('past_meetings')) throw refuse(404, 'not_found')

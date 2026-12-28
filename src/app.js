@@ -86,22 +86,17 @@ function unsupportedView(why) {
   ]
 }
 
+// What is said of something that went wrong stands above the calendar, which keeps its height
+// whichever day is picked; the list under it scrolls, and the button to record stays at the foot.
 function listView() {
   const home = record.home()
+  const notes = home.notes.filter(Boolean)
   return [
     brand(moreMenu(home.menu)),
-    h(
-      'div',
-      { class: 'scroll' },
-      home.notes,
-      h('section', { class: 'card start' }, h('button', { type: 'button', class: 'btn primary big', id: 'record', onclick: openRecord }, home.label)),
-      h(
-        'section',
-        { class: 'card rows', 'aria-labelledby': 'recent-title' },
-        h('div', { class: 'section-head' }, h('h2', { id: 'recent-title' }, t('app_recentMeetings'))),
-        home.recent ?? home.empty
-      )
-    )
+    notes.length ? h('div', { class: 'home-notes' }, notes) : null,
+    h('div', { class: 'home-cal' }, home.calendar),
+    h('div', { class: 'scroll', 'aria-label': t('app_recentMeetings'), role: 'region' }, home.recent ?? home.empty),
+    h('footer', { class: 'foot' }, h('button', { type: 'button', class: home.live ? 'btn big rec going' : 'btn primary big rec', id: 'record', onclick: openRecord }, home.label))
   ]
 }
 
@@ -115,6 +110,7 @@ const record = createRecord({
   render: () => render(),
   // A meeting chosen on the home page is shown on the recording page.
   enter: () => openRecord(false),
+  enterAgent: () => openAgent(),
   copy: (text) => copyText(text),
   announce,
   leave: () => leaveRecord(),
@@ -192,6 +188,15 @@ function moreMenu(entries) {
   return wrap
 }
 
+// Reached from the "…" menu, and left as the recording page is.
+function openAgent() {
+  state.listScroll = scrolled()?.scrollTop ?? 0
+  state.view = 'agent'
+  render()
+  record.openAgent()
+  byId('heading').focus({ preventScroll: true })
+}
+
 function openMenu(open, back) {
   state.menu = open
   const list = byId('more-menu')
@@ -245,7 +250,7 @@ function render() {
   // Until the plugin has said whether this computer can record, nothing to press is drawn.
   const machine = hosted() ? record.machine() : 'browser'
   const page = machine === null ? 'waiting' : machine ? 'unsupported' : state.view
-  const build = { waiting: () => [brand()], unsupported: () => unsupportedView(machine), list: listView, record: record.page }[page]
+  const build = { waiting: () => [brand()], unsupported: () => unsupportedView(machine), list: listView, record: record.page, agent: record.agentPage }[page]
   // The same page drawn again: what the person is in keeps the keyboard, the caret and the place.
   const again = drawnPage === page
   const held = again && view.contains(document.activeElement) ? document.activeElement : null
@@ -289,7 +294,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && state.menu) return openMenu(false, true)
   // Escape also cancels an input method's composition.
   if (event.key !== 'Escape' || event.isComposing || event.target.matches('textarea')) return
-  if (state.view === 'record') leaveRecord()
+  if (state.view === 'record' || state.view === 'agent') leaveRecord()
 })
 
 // Orca's language arrives just after the panel loads, together with the first theme event.

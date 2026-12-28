@@ -5,6 +5,8 @@
 import { APP } from './lib/app-name.js'
 import { dayAndTime, meetingTime, pauseWords } from './lib/meeting-record.js'
 import { kindOf } from './lib/short.js'
+import { createCalendar } from './calendar-view.js'
+import { createAgentPage } from './agent-view.js'
 import { PANEL_NAME, caption, noticeOf, speakerTones, topBar } from './parts.js'
 import { createAfter } from './after-view.js'
 
@@ -19,7 +21,7 @@ const SLOW_TICKS = 20
 // How long a button that copied shows that it did.
 const COPIED_MS = 1500
 
-export function createRecord({ h, t, language, render, leave, address, icon = () => null, enter = () => {}, copy = () => false, announce = () => {}, settle = 600, endWait = 10_000 }) {
+export function createRecord({ h, t, language, render, leave, address, icon = () => null, enter = () => {}, copy = () => false, announce = () => {}, now, enterAgent = () => {}, settle = 600, endWait = 10_000 }) {
   let shown = { phase: 'idle' }
   let rev = -1
   let count = 0
@@ -85,6 +87,35 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
   let alsoModels = false
 
   const request = (name, input) => window.orca.plugin.request(name, input)
+  const cal = createCalendar({
+    h,
+    t,
+    language,
+    icon,
+    render,
+    now,
+    open: (id) => {
+      dismissed = -1
+      enter()
+      void ask('record.open', { id })
+    }
+  })
+  // The recorder was asked to start so that the names of the meetings can be read; how many times
+  // the list is asked again while it does.
+  let woken = false
+  let again = 0
+  const agent = createAgentPage({
+    h,
+    t,
+    icon,
+    render,
+    shown: () => shown,
+    ask: (name, input) => ask(name, input),
+    copy: (text) => copy(text),
+    announce,
+    head: () => topBar(h, icon, { back: leave, backLabel: t('backToList').replace(/^‹\s*/, ''), heading: PANEL_NAME }),
+    refused: () => refused()
+  })
   const after = createAfter({ h, t, render, icon, tone: (name) => tone(name), copy: (text) => copy(text), openApp: () => ask('record.act', { action: 'show' }) })
 
   // Opened with no Deban Meeting found and no earlier meeting: straight to what would be downloaded.
@@ -107,12 +138,29 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
     before.elsewhere = meetings?.ok === true && meetings.elsewhere === true
     // A recorder left alone is not asked for the titles: those already shown stay, in this page only.
     for (const entry of listed) {
-      if (entry.title) titles.set(entry.id, { title: entry.title, duration: entry.duration })
+      if (entry.title || typeof entry.titleBy === 'string') titles.set(entry.id, { title: entry.title, titleBy: entry.titleBy, duration: entry.duration })
       else if (!meetings.unread) titles.delete(entry.id)
     }
     before.meetings = listed.map((entry) => (entry.title || !titles.has(entry.id) ? entry : { ...entry, ...titles.get(entry.id) }))
+    nameThem()
     render()
     welcome()
+  }
+
+  // Where a meeting's name was not read because the recorder is not running, it is started, with
+  // nothing recorded, and the list asked for again while it comes up. Once for this load.
+  function nameThem() {
+    if (!atHome || woken || !before.meetings.some((entry) => !entry.title && typeof entry.titleBy !== 'string')) return
+    woken = true
+    void Promise.resolve(request('record.wake', { names: true })).catch(() => {})
+    const later = () => {
+      again += 1
+      if (again > 5) return
+      setTimeout(() => {
+        if (atHome && before.meetings.some((entry) => !entry.title && typeof entry.titleBy !== 'string')) void choices().then(later)
+      }, again * 1500).unref?.()
+    }
+    later()
   }
 
   const line = (entry) => caption(h, t, entry, tone)
@@ -163,7 +211,7 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
   const signature = () =>
     JSON.stringify([shown.phase, shown.code, shown.why, shown.note, shown.version, shown.actionFailed,
       shown.meeting?.state, shown.meeting?.complete, shown.meeting?.reason, shown.meeting?.inDeban, shown.meeting?.title,
-      shown.meeting?.missing, shown.meeting?.pauses?.length, shown.meeting?.hasAudio, shown.savesAudio, shown.meetingLanguage, shown.languageInDeban, shown.update?.bytes, tongue, shown.deban, linking, shown.meeting?.recordingFailed, shown.meeting?.recordingInCopy, shown.meeting?.recordingCopyPartial, shown.meeting?.recordingSaved, shown.meeting?.recordingStoppedAt, shown.meeting?.linesUnsaved, shown.meeting?.computerSilent, shown.downloaded,
+      shown.meeting?.missing, shown.meeting?.pauses?.length, shown.meeting?.hasAudio, shown.savesAudio, shown.meetingLanguage, shown.languageInDeban, shown.update?.bytes, tongue, shown.deban, cal.state(), shown.agent, shown.agentElsewhere, agent.state(), linking, shown.meeting?.recordingFailed, shown.meeting?.recordingInCopy, shown.meeting?.recordingCopyPartial, shown.meeting?.recordingSaved, shown.meeting?.recordingStoppedAt, shown.meeting?.linesUnsaved, shown.meeting?.computerSilent, shown.downloaded,
       shown.meeting?.recordingHeld, shown.meeting?.recordingFromCopy, shown.appName, shown.setup && [shown.setup.ready, shown.setup.permissions, shown.setup.models?.state, shown.setup.models?.reason, Math.floor((shown.setup.models?.done ?? 0) / 1e6)], shown.problem, shown.needBytes, shown.own, shown.answerIn, shown.leftover?.id, shown.held, shown.unstarted, shown.unsure, shown.quiet,
       shown.connected, shown.fault, shown.microphone, micWaiting(), shown.code === 'noAnswer', refusal, confirming, deleting, dismissed, parting, restarting, beginning, ending, details, copiedKey, sources, Math.floor((shown.done ?? 0) / 1e6), count > 0, soundSignature()])
   function redraw() {
@@ -632,40 +680,6 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
   const when = (seconds) =>
     new Date(seconds * 1000).toLocaleString(language(), { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
 
-  // The meetings recorded from here: name, date and how long, as far as they are known.
-  const recent = () =>
-    before.meetings.length
-      ? h(
-          'ul',
-          { id: 'recent' },
-          before.meetings.map((entry) => {
-            const date = entry.startedAt ? when(entry.startedAt) : entry.id.slice(0, 8)
-            const title = typeof entry.title === 'string' ? entry.title : ''
-            const facts = [title ? date : '', Number.isFinite(entry.duration) && entry.duration > 0 ? meetingTime(entry.duration) : ''].filter(Boolean)
-            return h(
-              'li',
-              {},
-              h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'mrow',
-                  id: `recent-${entry.id}`,
-                  'data-meeting': entry.id,
-                  onclick: () => {
-                    dismissed = -1
-                    enter()
-                    void ask('record.open', { id: entry.id })
-                  }
-                },
-                h('span', { class: 'tile' }, icon('wave', 18)),
-                h('span', { class: 'main' }, h('span', { class: 'name' }, title || date), facts.length ? h('span', { class: 'meta' }, facts.join(' · ')) : null),
-                icon('next', 14)
-              )
-            )
-          })
-        )
-      : null
   const LINKING = ['checking', 'opening', 'pairing']
   // Only to list: Deban is started and connected to, and no meeting is asked for.
   const link = () => {
@@ -766,6 +780,8 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
       'section',
       { class: 'card pad', id: 'live-clear-confirm' },
       h('p', { class: 'short' }, t('live_clear_confirm')),
+      // The command an agent runs points into what is about to be deleted.
+      confirming.agent ? h('p', { class: 'short', id: 'live-clear-agent' }, t('agent_clearToo')) : null,
       confirming.models ? h('label', { class: 'check' }, box, h('span', {}, t('live_clear_models', megabytes(confirming.modelBytes)))) : null,
       why ? fold('live-clear-why', why) : null,
       h(
@@ -1347,7 +1363,12 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
     /** Begins another: the ended meeting is put away, and found again among the recent ones. */
     putAway() {
       if (shown.phase === 'ended') dismissed = onPage()
+      // A meeting begun now is today's: the calendar goes back there.
+      cal.home()
     },
+    /** The page about letting agents look up meetings. */
+    agentPage: () => agent.page(),
+    openAgent: () => agent.open(),
     /** What the home page shows of recording. */
     home() {
       const phase = pagePhase()
@@ -1376,15 +1397,19 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
               }
             }
           : null,
+        shown.deban && shown.deban !== 'none' ? { id: 'agent-access', label: t('agent_title'), run: () => enterAgent() } : null,
         shown.downloaded ? { id: 'live-clear', label: t('live_clear'), run: () => ask('record.clear') } : null
       ].filter(Boolean)
       return {
+        // Something is being recorded: the button says so, and leads to it.
+        live: Boolean(meeting) && !paused && !off && !quiet,
         label: [icon(shape, 18), h('span', {}, words)],
         menu,
         // In place of the list where it is empty.
         empty: nothingListed(),
         notes: [linkNote(), doubtNote(), allowNote(), failedNote(), idleNote(), leftoverCard(), refused(), faultNote(), partingBox(), clearBox()],
-        recent: recent()
+        calendar: cal.calendar(before.meetings),
+        recent: cal.list(before.meetings, meeting?.id)
       }
     }
   }

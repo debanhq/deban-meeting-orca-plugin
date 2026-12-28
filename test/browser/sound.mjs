@@ -69,6 +69,8 @@ const LOOK = `(() => {
   for (const button of app.querySelectorAll('button')) {
     // What is folded away or in a closed menu is not on the screen.
     if (button.closest('[hidden], details:not([open])')) continue
+    // Kept only so that nothing moves when it shows: the calendar's way back to today.
+    if (getComputedStyle(button).visibility === 'hidden') continue
     button.scrollIntoView({ block: 'nearest' })
     const box = button.getBoundingClientRect()
     const x = box.left + box.width / 2

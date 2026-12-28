@@ -5,6 +5,7 @@ import { createMeetings } from './meetings.mjs'
 import { createSession, MEETING_LANGUAGES } from './deban/session.mjs'
 
 const LANGUAGES = ['en', 'zh', 'zh-Hant', 'ja']
+const LISTED = 100
 
 class BadInput extends Error {}
 
@@ -71,16 +72,15 @@ export function recordHandlers(session, { host, meetings = host && createMeeting
       session.here()
       return { ok: true }
     },
-    'record.wake': async () => {
-      await session.wake()
+    'record.wake': async (input) => {
+      await session.wake({ names: input?.names === true })
       return { ok: true }
     },
     'record.report': async () => session.report(),
 
     /** The meetings recorded from here, newest first. */
     'record.meetings': answered(async () => {
-      const noted = (await meetings.list()).slice().reverse()
-      const said = await session.titles(noted.slice(0, 10).map((entry) => entry.id))
+      const noted = (await meetings.list()).slice().reverse().slice(0, LISTED)
       // Those only Deban still knows of, as after the plugin was removed and installed again. Of one
       // the plugin has noted only a part of since, the rest comes from Deban too.
       const past = await session.past?.()
@@ -88,13 +88,17 @@ export function recordHandlers(session, { host, meetings = host && createMeeting
         id: each.id,
         ...(Number.isFinite(each.started_at) ? { startedAt: each.started_at } : {}),
         ...(typeof each.title === 'string' && each.title ? { title: each.title } : {}),
+        ...(typeof each.title_by === 'string' ? { titleBy: each.title_by } : {}),
         ...(Number.isInteger(each.line_count) ? { lineCount: each.line_count } : {}),
         ...(Number.isFinite(each.duration) ? { duration: each.duration } : {})
       }]))
+      // Read one by one only where the list did not say: an app of the person's own lists none.
+      const said = await session.titles(noted.map((entry) => entry.id).filter((id) => !theirs.has(id)))
       const listed = noted.map((entry) => ({ ...theirs.get(entry.id), ...entry, ...said.get(entry.id) }))
       const mine = new Set(listed.map((entry) => entry.id))
       const older = [...theirs.values()].filter((each) => !mine.has(each.id))
-      const all = older.length ? [...listed, ...older].sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0)) : listed
+      // The newest hundred, which is what the calendar is drawn from.
+      const all = (older.length ? [...listed, ...older].sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0)) : listed).slice(0, LISTED)
       // Said of an empty list only what was read just now: that there is nothing, or nothing to list here.
       const read = past?.live ? (past.elsewhere ? { elsewhere: true } : { complete: true }) : {}
       return { ok: true, meetings: all, ...(said.unread ? { unread: true } : {}), ...read, ...(past?.more ? { more: true } : {}) }

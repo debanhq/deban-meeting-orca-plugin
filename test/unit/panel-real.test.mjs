@@ -288,7 +288,9 @@ async function asleep(context) {
     await x.session.beat()
     recorder.gone = true
   }
-  const row = () => x.page.home().recent.children[0].children[0]
+  // The first meeting in the list, under its day.
+  const first = (node) => (String(node?.id).startsWith('recent-') ? node : node?.children?.map(first).find(Boolean))
+  const row = () => first(x.page.home().recent)
   // Long enough for a start begun in passing to have replaced what is shown.
   const settled = () => pause(1500)
   const alarm = () => ['live-problem', 'live-fault'].filter((id) => x.at(id))

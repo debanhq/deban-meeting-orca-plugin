@@ -6,9 +6,9 @@ import { BUILD } from '../worker/deban/build.mjs'
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
 
-const SOURCES = ['app-name', 'text', 'meeting-record', 'short', 'presence', 'i18n-record', 'i18n-hant', 'i18n']
+const SOURCES = ['app-name', 'text', 'meeting-record', 'short', 'presence', 'calendar', 'i18n-record', 'i18n-hant', 'i18n']
   .map((name) => `src/lib/${name}.js`)
-  .concat('src/parts.js', 'src/after-view.js', 'src/record-view.js', 'src/app.js')
+  .concat('src/parts.js', 'src/after-view.js', 'src/calendar-view.js', 'src/agent-view.js', 'src/record-view.js', 'src/app.js')
 
 /** The panel, for the Deban whose names are given: the released one unless told otherwise. */
 export function buildPanel(names = BUILD.names) {
