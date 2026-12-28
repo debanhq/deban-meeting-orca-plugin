@@ -9,7 +9,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "panel": "node dev/serve.mjs --open",
+    "check:trial": "node scripts/check-trial.mjs",
+    "check:release": "node scripts/check-release.mjs",
     "test": "node --test test/unit/*.test.mjs",
-    "test:browser": "node test/browser/run.mjs && node test/browser/send.mjs"
+    "test:browser": "node test/browser/record.mjs && node test/browser/sound.mjs && node test/browser/worker.mjs && node test/browser/review-plugin-record-fourth.mjs"
   }
 }

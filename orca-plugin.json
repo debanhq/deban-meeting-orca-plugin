@@ -3,21 +3,51 @@
   "manifestVersion": 2,
   "id": "deban-meeting",
   "name": "Deban Meeting",
-  "version": "0.2.0",
-  "description": "Read a meeting from Deban Meeting or a subtitle file, then hand it to your own coding agent: you look at everything first.",
+  "version": "0.3.0",
+  "description": "Record meetings in Orca with live captions, then copy the transcript. With your own AI service, you also get a summary, decisions and to-dos; it gets the text during and after the meeting. Apple silicon, macOS 15+. Downloads about 760 MB once. Not an official Orca product.",
   "author": {
     "name": "Deban",
     "url": "https://deban.app"
   },
   "repository": "https://github.com/debanhq/deban-meeting-orca-plugin",
   "license": "MIT",
+  "icon": "docs/listing/icon.png",
+  "cover": {
+    "path": "docs/listing/cover.png",
+    "alt": "Deban Meeting in Orca’s sidebar: a meeting being recorded, with live captions"
+  },
+  "screenshots": [
+    {
+      "path": "docs/listing/1-recording.png",
+      "alt": "A meeting being recorded: the time, captions from two speakers, level bars for the microphone and the computer’s sound",
+      "caption": "Live captions while you record."
+    },
+    {
+      "path": "docs/listing/2-after.png",
+      "alt": "The panel after a meeting: a summary, decisions, and to-dos with quotes and times",
+      "caption": "Summary, decisions and to-dos, with your own AI service."
+    },
+    {
+      "path": "docs/listing/3-start.png",
+      "alt": "The start page: a question whether everyone agrees, a switch for saving the sound, and the start button",
+      "caption": "Everyone agrees first. Then you start."
+    },
+    {
+      "path": "docs/listing/4-download.png",
+      "alt": "The first-use page: the recorder, its size and a download button",
+      "caption": "One download, about 760 MB."
+    }
+  ],
   "engines": {
     "orca": ">=1.4.323"
   },
   "execution": "trusted-worker",
   "main": "worker/index.mjs",
   "pluginApi": 1,
-  "capabilities": [{ "kind": "workspace:read" }, { "kind": "agent:launch" }],
+  "capabilities": [
+    { "kind": "secrets:own" },
+    { "kind": "storage:own" }
+  ],
   "contributes": {
     "commands": [
       {
@@ -26,6 +56,7 @@
         "action": "sidebar.right.toggle"
       }
     ],
+    "statusBarItems": [{ "id": "recording", "text": "Deban Meeting", "icon": "book", "command": "show-sidebar" }],
     "panels": [
       {
         "id": "meetings",

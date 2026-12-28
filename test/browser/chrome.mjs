@@ -1,33 +1,65 @@
 // A very small driver for headless Chrome over its DevTools protocol, so the tests need no packages.
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const MAC = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+// A headless Chromium of its own, where Playwright has put one: it is not the person's Chrome and
+// makes no copy of an app to run from.
+function headlessShell() {
+  const cache = join(homedir(), 'Library/Caches/ms-playwright')
+  if (!existsSync(cache)) return null
+  const newest = readdirSync(cache).filter((name) => /^chromium_headless_shell-\d+$/.test(name))
+    .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]))
+  for (const name of newest) {
+    for (const inside of readdirSync(join(cache, name)).filter((each) => each.startsWith('chrome-headless-shell-mac'))) {
+      const program = join(cache, name, inside, 'chrome-headless-shell')
+      if (existsSync(program)) return program
+    }
+  }
+  return null
+}
+
 export async function launchChrome() {
   const profile = mkdtempSync(join(tmpdir(), 'panel-chrome-'))
-  const executable = process.env.CHROME ?? (existsSync(MAC) ? MAC : 'google-chrome')
+  const executable = process.env.CHROME ?? headlessShell() ?? (existsSync(MAC) ? MAC : 'google-chrome')
   const child = spawn(
     executable,
     [
-      '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
+      ...(executable.endsWith('chrome-headless-shell') ? [] : ['--headless=new']), '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
       '--no-default-browser-check', '--use-mock-keychain', '--password-store=basic', '--disable-gpu',
       '--disable-background-networking', '--disable-component-update', '--disable-sync', '--hide-scrollbars',
-      // Keeps the sandboxed srcdoc frame in the page's process, where this driver can reach it.
-      '--disable-features=IsolateSandboxedIframes',
+      // The first keeps the sandboxed srcdoc frame in the page's process, where this driver can reach
+      // it. The second stops Chrome on a Mac from running from a temporary copy of itself, which is
+      // left behind, or half there, when it is not closed properly. One switch: a second would replace it.
+      '--disable-features=IsolateSandboxedIframes,MacAppCodeSignClone',
       // A CI runner is thrown away, and only local test pages are opened.
       ...(process.env.CI ? ['--no-sandbox'] : []),
       'about:blank'
     ],
     { stdio: 'ignore' }
   )
+  const gone = new Promise((resolve) => child.once('exit', resolve))
+  const running = () => child.exitCode === null && child.signalCode === null
+  // Waits for the process to have left; only one that will not leave is ended.
+  const leave = async (patience) => {
+    for (const signal of [null, 'SIGTERM', 'SIGKILL']) {
+      if (signal && running()) child.kill(signal)
+      if (!running()) break
+      await Promise.race([gone, wait(patience)])
+    }
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  }
   const portFile = join(profile, 'DevToolsActivePort')
   for (let i = 0; !existsSync(portFile) || !readFileSync(portFile, 'utf8').includes('\n'); i++) {
-    if (i > 300) throw new Error('Chrome did not start')
+    if (i > 300) {
+      await leave(5000)
+      throw new Error('Chrome did not start')
+    }
     await wait(100)
   }
   const [port, path] = readFileSync(portFile, 'utf8').split('\n')
@@ -60,11 +92,10 @@ export async function launchChrome() {
     send,
     listen: (listener) => listeners.push(listener),
     async close() {
-      await send('Browser.close').catch(() => {})
+      // The answer may never come from a browser that is leaving.
+      await Promise.race([send('Browser.close').catch(() => {}), gone, wait(5000)])
+      await leave(10_000)
       socket.close()
-      await wait(300)
-      child.kill()
-      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
     }
   }
 }
@@ -171,6 +202,13 @@ export async function openPage(chrome) {
         await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
       }
       await wait(30)
+    },
+    // The yes to a new meeting, pressed by somebody who has seen the page: a press that comes with the
+    // page is not taken (record-view.js, `settle`).
+    async agree() {
+      await page.waitFor(`document.getElementById('live-consent')?.disabled === false`)
+      await wait(700)
+      await page.click('#live-consent')
     },
     async press(key, { shift = false } = {}) {
       const event = { key, ...KEYS[key], modifiers: shift ? 8 : 0 }

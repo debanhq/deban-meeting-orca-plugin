@@ -1,17 +1,23 @@
 // Joins src/ into the one HTML file Orca loads. Orca's browser client allows inline scripts only.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { BUILD } from '../worker/deban/build.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
 
-const SOURCES = ['export-parser', 'marked-format', 'subtitles', 'record', 'sha256', 'reading', 'search', 'draft', 'i18n-send', 'i18n', 'sample']
+const SOURCES = ['app-name', 'text', 'meeting-record', 'short', 'presence', 'i18n-record', 'i18n-hant', 'i18n']
   .map((name) => `src/lib/${name}.js`)
-  .concat('src/send.js', 'src/app.js')
+  .concat('src/parts.js', 'src/after-view.js', 'src/record-view.js', 'src/app.js')
 
-export function buildPanel() {
+/** The panel, for the Deban whose names are given: the released one unless told otherwise. */
+export function buildPanel(names = BUILD.names) {
   const script = SOURCES.map((path) => {
-    const code = read(path)
+    // The one file that reads the build's settings gets the names themselves.
+    const source = path === 'src/lib/app-name.js'
+      ? read(path).replace('export const APP = BUILD.names', `export const APP = ${JSON.stringify(names)}`)
+      : read(path)
+    const code = source
       .replace(/^import .*\n/gm, '')
       .replace(/^export (?=(async |function |const |let |class ))/gm, '')
     if (/^(import|export)\b/m.test(code)) throw new Error(`${path}: an import or export the build cannot join`)

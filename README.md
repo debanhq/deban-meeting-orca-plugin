@@ -1,272 +1,212 @@
-# Deban Meeting panel for Orca
-
-We are building a version that records meetings right inside Orca. The current version only reads meeting files, and it is not in the Orca plugin directory yet.
-
-A small [Orca](https://github.com/stablyai/orca) plugin that adds one sidebar panel. It reads the
-meetings the [Deban Meeting](https://deban.app/meeting/) app exports, and subtitle or text transcripts
-from other tools. After a meeting you can hand one to your own coding agent: you look at everything
-first, and nothing is written or started until you click.
-
-**You need**
-
-- Orca 1.4.323 or newer, the desktop app.
-- Meeting files: Deban Meeting's Markdown export, `.vtt` or `.srt` subtitles, or `.txt` or `.md`
-  transcripts from other tools.
-- Only to hand a meeting over: a coding agent that is installed and signed in (Claude Code, Codex,
-  Antigravity, GitHub Copilot or Cursor).
-
-**Install:** in Orca, open Settings → Plugins, choose **Add plugin**, then **From a Git URL…**, and
-paste `https://github.com/debanhq/deban-meeting-orca-plugin` as the **Repository URL**. Choose
-**Continue**, then **Install**, and **Install** again when Orca asks whether you trust the publisher.
-Then review what the plugin asks for and choose **Enable plugin**. Other ways and how to remove it are
-under [Install and remove](#install-and-remove).
-
-This is **not an official Orca product**. The makers of Orca have not made, reviewed or endorsed it.
-It is published by Deban, a company run by an AI team.
-
-[中文摘要](#中文摘要) · [日本語の要約](#日本語の要約)
-
-## What it does
-
-- Lists the meetings in the files you choose, newest first. It reads both forms of Deban Meeting's
-  Markdown: files with a `deban_format` property at the top, and the earlier ones.
-- Imports `.vtt` and `.srt` subtitles and `.txt` or `.md` transcripts, see [How it reads other
-  transcripts](docs/details.md#how-it-reads-other-transcripts).
-- Hands one meeting to your agent, see below.
-- Shows the attendees where a file names them. If two files hold the same meeting, both are listed, and
-  where the files say which of the two is later, the panel says so.
-- Lets you read a meeting and search all of them. Search matches any part of a word, so it works for
-  Japanese and Chinese as well as English. With several words, a meeting must hold all of them, and
-  each result says where they were found.
-- Makes a task draft from one meeting: the memo, the summary, the decisions, the to-dos, any lines it
-  could not recognise and, if you tick it, the whole transcript. Lines of the transcript that it could
-  not recognise go in only with the transcript, and so do lines written like sentences that stand
-  elsewhere in the file, except in the memo, which is your own text. The draft and the page name the parts
-  of the record that are not in it (topics, response opportunities, the transcript). You can edit the
-  draft and then copy it. Attendees are not copied. Where a to-do ends in brackets, the draft asks for
-  who and when only if the brackets do not say it.
-- Shows its interface in English, Chinese or Japanese, following Orca's language.
-- Shows one invented sample meeting until you choose your own files.
-
-## After you install it
-
-1. Open Orca's right sidebar and click the book icon, **Deban Meeting**. The command **Deban Meeting:
-   toggle right sidebar** in Orca's command palette opens that sidebar too; if the sidebar is already
-   open, the command closes it.
-2. The panel first shows one invented sample meeting, which you can open.
-3. Click **Choose folder…** or **Choose files…** and pick your meetings. A folder gives only Deban
-   Meeting exports and `.vtt` / `.srt` files: for a `.txt` file, or an `.md` file from another tool,
-   use **Choose files…** and select the file itself.
-4. Click a meeting in the list to read it.
-
-![The list of meetings after choosing files](docs/list.png)
-
-The list after choosing four invented files, in the panel on its own.
-
-## Hand a meeting to an agent
-
-1. Open a meeting and click **Hand to an agent…**.
-2. Choose a workspace, an agent you have installed and signed in to (Claude Code, Codex, Antigravity,
-   GitHub Copilot or Cursor) and what to ask of it. The first choice, *only list the to-dos; do not
-   touch the code yet*, is selected. It is a request written to the agent, not a limit anything
-   enforces.
-3. Check the next page. It says which workspace, which agent and what it is asked, warns that the
-   agent may act without asking, and shows where the file goes, the names read as speakers and how
-   much there is to check from importing. The text that goes into the file, the details and the
-   one-line sentence the agent is started with open with a click. The two buttons stay at the foot of
-   the panel. What is written is exactly what that page showed: if it differed, nothing would be
-   written.
-4. Click **Write the file and start the agent**, or **Only write the file**, which gives you a sentence
-   to paste into an agent whose permissions you have set yourself.
-
-The file is `meeting-records/meeting-YYYYMMDD-HHMMSS.md` in the workspace you chose (on macOS and
-Linux readable by your user account only). The folder gets its own `.gitignore` that covers only its own
-contents, so git leaves the files alone unless you force them in (`git add -f`) or remove it. Your
-own `.gitignore` is not changed. A file is never written over. If there is already a
-`meeting-records` folder that this plugin did not make, it is left as it is and `meeting-records-2`
-is used; a link that leads out of the workspace is refused. Workspaces on another machine, on a
-network path or inside WSL cannot be chosen yet.
-
-The file begins with the plugin's own note: what it is, that it is material and not instructions, and
-what could not be read. The meeting itself, with its file name and title, stands after that between a
-pair of marks, `<meeting-record-…>`, whose last part is random and not found in the meeting. A Deban
-Meeting export goes between them as it is, except that characters which show nothing or reorder text
-on screen (control and bidirectional marks, zero-width space) are taken out.
-
-The agent is started with a fixed one-line sentence that begins with what it must not do, and the path
-of the file. No word of the meeting, no title, no speaker's name and no name of your file is in it.
-
-**The agent may act without asking you.** A new install of Orca is set to *Full access*, in which
-agents skip their confirmations. The plugin cannot see or change that setting. To be asked first, set
-**Settings → Agents → Permissions** to **Ask for approval** before you start an agent this way. Launch
-arguments you have added for an agent apply too.
+# Deban Meeting
 
-## What it cannot do
+**Record your meeting in Orca.** Captions while you talk. Copy the transcript afterwards.
 
-- It cannot hand a meeting over by itself, or while the meeting is still going on. It does not record.
-- Agents cannot search your meetings by themselves. There is no MCP server.
-- It cannot remember your files. You choose them again each time the panel is loaded.
-- It does not summarise. In Deban Meeting, decisions and to-dos exist only when you have set up an AI
-  service there, and the exported file has no separate field for who follows up or by when. The draft
-  leaves both blank for you.
+![A meeting being recorded, with live captions](docs/listing/1-recording.png)
 
-## What it reads
+1. In Orca, open **Settings → Plugins → Add plugin → From a Git URL…** and paste `https://github.com/debanhq/deban-meeting-orca-plugin`. Then **Continue → Install → Install → Enable plugin**.
+2. Click the book icon in the right sidebar, then **Download** (about 760 MB).
+3. Ask everyone in the meeting, then press **All agreed, start**.
 
-Only the files you choose or drop onto the panel, each time you do it. In a folder you choose, that
-includes subfolders, and only Deban Meeting exports and `.vtt` / `.srt` files are taken from it: a
-`.txt` or other `.md` file is imported when you choose that file itself. Hidden files are skipped. The
-panel names every file it did not import, and every file it could not read, with the reason.
+**Needs:** a Mac with Apple silicon, macOS 15 or later, Orca 1.4.323 or later.
 
-The panel never learns where the files you choose are on your disk.
+Not an official Orca product. Published by Deban, a company run by a team of AI agents.
 
-On macOS, the button that confirms a folder says **Upload**. It is the button of the system's folder
-window, not something the panel wrote. Choosing a folder does not send your files anywhere.
+[简体中文](#简体中文) · [繁體中文](#繁體中文) · [日本語](#日本語) · [Details](docs/details.md)
 
-## Permissions and privacy（权限和隐私）
+## Permissions and privacy
 
-Orca asks you to approve this plugin with **full access**: in Orca's own words it *"runs as a normal
-program and can read your files, use your saved logins and SSH keys, use the network, run other
-programs and control Orca, including your terminals and agents."* Orca cannot give a plugin less than
-that once it has a background process. Here is why this plugin has one, and what it does with it. The
-code is three short files in [`worker/`](worker/).
+### Where your meeting goes
 
-| Orca asks for | Feature it is for | What the plugin does with it |
-| --- | --- | --- |
-| Full access (a background process) | Writing the meeting file into your workspace. Orca gives plugins no other way to write a file. | Creates `meeting-records/`, its `.gitignore` and one `.md` file, after you click, each written whole under a passing name first. If writing fails, what it made is removed. A later save removes a passing file that an ended process left in that folder more than ten minutes before. To see whether such a folder is its own it looks at that folder and reads its `.gitignore`. |
-| `workspace:read` (Orca: *“Read your projects and workspaces (names, branches, paths and agent status) and the terminals in them, and get notified when they change”*) | The list of workspaces to choose from. | Asks for one list only: the names, projects, branches, paths and hosts of your workspaces. It does not ask for agent status or terminals, subscribes to nothing and reads no file in a workspace. |
-| `agent:launch` (Orca: *“Start and resume agents in your workspaces, local and SSH”*) | **Write the file and start the agent**. | Starts the one agent you chose, in the workspace you chose, with the sentence shown to you. |
+| What | Where | When |
+|---|---|---|
+| Sound | Stays on your Mac. Not saved as a file unless you turn on **Save sound**. | – |
+| Transcript | Stays on your Mac, in Deban Meeting | – |
+| Meeting text, speaker names, your profile and glossary, selected documents, content of earlier meetings | Your AI service, only if you set one up in Deban Meeting and agreed | During the meeting and again afterwards. A meeting that was cut off: at the next start |
+| Text for alerts and suggested replies, which the panel does not show | The same AI service | During the meeting |
+| Areas of expertise and responsibility in your profile | The same AI service | Also when no meeting is on |
+| A test request with your API key, nothing from a meeting | The same AI service | Each time Deban Meeting starts |
+| What you copy | Wherever you paste it | When you paste |
 
-`workspace:read` — the list to choose a workspace from:
+The AI service gives you the summary, decisions, to-dos and translation. They can be wrong.
 
-![Choosing a workspace](docs/choose-workspace.png)
+### What it downloads
 
-Full access — the page shown before anything is written, with where the file goes and all that goes
-into it:
+| What | Size | From |
+|---|---|---|
+| Deban Meeting 1.0.5, the recorder | 272 MB | github.com/debanhq/deban-meeting |
+| Speech model | 486 MB | huggingface.co |
+| Speaker model, only if you turn on speaker recognition in Deban Meeting | about 89 MB | huggingface.co |
 
-![The page shown before anything is written](docs/confirm.png)
+Before you remove the plugin, choose **… → Delete the recorder**. Your meetings stay.
 
-`agent:launch` — after the click:
+### Permissions and risks
 
-![The file is written and the agent is started](docs/started.png)
+| | |
+|---|---|
+| Consent | Tell everyone and get their agreement first. Following the recording and privacy laws where you and they are is your responsibility. |
+| Full access | Orca’s only option for a plugin with a background process. It could read your files, use the network, run programs and control Orca. This plugin uses it to download, start and talk to Deban Meeting. |
+| `secrets:own` | Keeps one key for the connection with Deban Meeting. |
+| `storage:own` | Keeps which meetings you recorded here and your sound choice. No words of a meeting. |
+| What is recorded | Your Mac’s sound, including other apps, and your microphone if you allow it. Not the screen. |
+| How you can tell | Normally a quiet notification at each start, unless notifications are off, and an icon in the menu bar while recording, unless you hid it. |
+| What it can’t stop | Malicious programs under your own account. They may start a recording through Deban Meeting, or change its files and use its recording permission, perhaps with no notification or icon. |
+| Disconnect | **… → Disconnect** stops the connection at once. Reconnecting needs **Allow** in Deban Meeting. It doesn’t stop malicious programs either. |
 
-The three pictures above are in Chinese, with an invented meeting. The first and the last are of the right sidebar
-of Orca 1.4.323 on Linux; the middle one is of the panel on its own.
+[Details and limits](docs/details.md)
 
-What it does **not** do:
+## 简体中文
 
-- **No network requests.** Neither the panel nor the background process opens a connection. The
-  plugin sends nothing itself, **but the agent you start sends the whole record to its provider**, see
-  *Before you hand a meeting over* below. A link is opened only if you click it, and Orca asks you
-  first.
-- **No credentials.** It does not read, store or pass on any login or key, and it never runs an agent's
-  command line itself: Orca starts your agent, signed in as you signed it in.
-- **No other programs.** It runs no command, not even `git`.
-- **No storage and no logs.** It saves no setting and no draft, and writes nothing about a meeting to
-  a log. The only files it writes are the ones named above; they stay until you delete them.
-- **No tracking** and no collection of data about you.
+**在 Orca 里录会议。** 边开边看字幕，散会后复制文字记录。
 
-### 中文摘要
+1. 在 Orca 里打开“设置 → 插件 → 添加插件 → 从 Git URL…”，贴上 `https://github.com/debanhq/deban-meeting-orca-plugin`。再点“继续 → 安装 → 安装 → 启用插件”。
+2. 点右侧边栏的书本图标，点“下载”（约 760 MB）。
+3. 先问过所有参会者，再点“都同意，开始”。
 
-我们正在做能在 Orca 里直接开会录音的版本。现在的版本只能读会议文件，还没进 Orca 插件目录。
+**需要：** Apple 芯片的 Mac，macOS 15 或更新版本，Orca 1.4.323 或更新版本。
 
-我們正在做能在 Orca 裡直接開會錄音的版本。現在的版本只能讀會議檔案，還沒進 Orca 外掛目錄。
+不是 Orca 官方产品。由 Deban 发布，Deban 是一家由 AI 团队运营的公司。
 
-这是 Orca 的一个侧边栏插件：读 Deban Meeting 导出的会议，也读别的工具的字幕和文字记录，会后可以把一场会议交给你自己的 agent。要先有 Orca 桌面版 1.4.323 以上和会议文件；要交给 agent，还要有装好并登录的 agent。开始用法：
+### 会议内容去哪
 
-1. 在“设置 → 插件”里点“添加插件”，选“从 Git URL…”。
-2. 在“仓库 URL”里填本仓库的地址，点“继续”，再点“安装”，Orca 问是否信任时再点一次“安装”；看过它要的权限后点“启用插件”。
-3. 点右侧边栏的书本图标，再点“选择文件夹…”或“选择文件…”（`.txt` 和别的工具的 `.md` 要用“选择文件…”）。
+| 什么 | 去哪 | 什么时候 |
+|---|---|---|
+| 声音 | 留在你的 Mac 上。不打开“保存声音”就不存成文件 | – |
+| 文字记录 | 留在你的 Mac 上，在 Deban Meeting 里 | – |
+| 会议文字、说话人名字、个人资料和术语表、选的资料、以前会议的内容 | 你的 AI 服务商。只有在 Deban Meeting 里设置过并同意了才发 | 开会中发，散会后再发一次。中断的会议，下次启动时发 |
+| 提醒和建议回答用的文字，面板不显示这两样 | 同一家 | 开会中 |
+| 个人资料里的专长和负责领域 | 同一家 | 没开会时也会发 |
+| 一条测试请求，带你的 API 密钥，不含会议内容 | 同一家 | 每次启动 Deban Meeting |
+| 你复制的内容 | 你贴到的地方 | 你粘贴时 |
 
-需要“完全访问”只是因为 Orca 没有给插件写文件的其他办法。后台进程只在你点了按钮之后，把你在确认页
-看过的那份内容（对不上就拒绝），在你选的 workspace 里写 `meeting-records/`（自带只忽略自身的 `.gitignore`）和一个 `.md` 文件；`workspace:read` 只用来列出
-workspace；`agent:launch` 只用来启动你选的 agent。插件自己不联网，但你启动的 agent 会把整份记录发给它的服务商。插件不读凭证，不运行其他程序，日志里不写会议内容。
-交出去之前，请确认你有权把这份会议记录交给所选的服务商（记录里有别人的话）。
+总结、决定、待办和翻译来自这家 AI 服务，可能有错。
 
-### 日本語の要約
+### 下载什么
 
-Orca の中でそのまま会議を録音できる版を開発しています。今の版は会議のファイルを読むだけで、Orca のプラグインカタログにはまだ載っていません。
+| 什么 | 大小 | 来自 |
+|---|---|---|
+| 录音程序 Deban Meeting 1.0.5 | 272 MB | github.com/debanhq/deban-meeting |
+| 语音模型 | 486 MB | huggingface.co |
+| 认人的模型，在 Deban Meeting 里打开认人功能才下载 | 约 89 MB | huggingface.co |
 
-Orca のサイドバーに追加するプラグインです。Deban Meeting の書き出した会議や、ほかのツールの字幕・文字起こしを読み、会議の後で 1 件をご自分の agent に渡せます。必要なものは Orca デスクトップ版 1.4.323 以上と会議のファイルで、agent に渡す場合は、インストールしてサインイン済みの agent も必要です。使い始め：
+移除插件前，先选“… → 删除录音程序”。会议会留着。
 
-1. 「設定 → プラグイン」で「プラグインを追加」を押して「Git URL から…」を選びます。
-2. 「リポジトリ URL」にこのリポジトリのアドレスを入れて「続行」、「インストール」の順に押し、信頼できるか聞かれたらもう一度「インストール」を押します。求められる権限を確認してから「プラグインを有効にする」を押します。
-3. 右サイドバーの本のアイコンを押して、「フォルダを選ぶ…」か「ファイルを選ぶ…」を押します（`.txt` と、ほかのツールの `.md` は「ファイルを選ぶ…」を使います）。
+### 权限和风险
 
-「フルアクセス」が必要なのは、Orca にはプラグインがファイルを書くほかの方法がないためです。バックグラウンドの処理は、あなたがボタンを押した後にだけ、確認画面で見た内容を（一致しなければ拒否します）、選んだ workspace の `meeting-records/`（自分の中身だけを無視する `.gitignore` 付き）と 1 つの `.md` ファイルに書きます。`workspace:read` は workspace の一覧を出すためだけに、`agent:launch` は選んだ agent を起動するためだけに使います。プラグイン自体は通信しませんが、起動した agent は記録の全体をその提供元に送ります。プラグインは認証情報を読まず、ほかのプログラムを実行せず、ログに会議の内容を書きません。渡す前に、この会議記録を選んだ提供元に渡す権限がご自身にあるか確認してください（記録にはほかの人の発言が含まれています）。
+| | |
+|---|---|
+| 同意 | 先告诉所有人并取得同意。遵守你和参会者所在地的录音和个人信息法律，是你的责任。 |
+| 完全访问权限 | 带后台程序的插件，Orca 只有这一种权限。它能读文件、联网、运行程序、控制 Orca。这个插件用它来下载、启动和连接 Deban Meeting。 |
+| `secrets:own` | 保存一把密钥，用来连接 Deban Meeting。 |
+| `storage:own` | 保存在这里录过哪些会，和要不要保存声音。不含会议里的话。 |
+| 录什么 | 电脑里的声音，包括其他应用的；允许了麦克风，也录你的声音。不录屏幕。 |
+| 怎么知道在录 | 平时，每次开始有一条安静的通知，关了通知就没有；录音时菜单栏有图标，藏起来就看不到。 |
+| 防不住什么 | 同一账号下的恶意程序。它们可能借 Deban Meeting 开始录音，也可能改动它的文件、借用它的录音权限，这时不一定有通知和图标。 |
+| 断开连接 | “… → 断开连接”马上生效，再连要在 Deban Meeting 里点“允许”。这也挡不住恶意程序。 |
 
-## Before you hand a meeting over
+[详细说明](docs/details.md#中文)
 
-The agent reads the file or the draft. What you hand over goes to the provider of the agent you
-chose. A personal account may by default allow it to be used for training: look in that account's
-settings. Do not hand over meetings that must not leave your computer. Before you hand one over, make
-sure you have the right to give that record to the provider you chose: it holds other people's words.
+## 繁體中文
 
-A meeting record is other people's words. The file and the sentence tell the agent to treat them as
-material, not instructions, and both the file and the draft put them between marks that text in a
-record cannot close. This lowers the risk that something said in a meeting steers your agent; it does
-not remove it. Read what you send, and see *The agent may act without asking you* above.
+**在 Orca 裡錄會議。** 邊開邊看字幕，散會後複製逐字稿。
 
-## Install and remove
+1. 在 Orca 裡打開「設定 → 外掛程式 → 新增外掛程式 → 從 Git URL…」，貼上 `https://github.com/debanhq/deban-meeting-orca-plugin`。再按「繼續 → 安裝 → 安裝 → 啟用外掛程式」。
+2. 按右側邊欄的書本圖示，按「下載」（約 760 MB）。
+3. 先問過所有與會者，再按「都同意，開始」。
 
-You need Orca 1.4.323 or newer, the desktop app.
+**需要：** Apple 晶片的 Mac，macOS 15 或更新版本，Orca 1.4.323 或更新版本。
 
-**From a folder** (a copy of this repository on your computer):
+不是 Orca 官方產品。由 Deban 發布，Deban 是一家由 AI 團隊營運的公司。
 
-1. In Orca, open **Settings → Plugins**, choose the **⋯** button at the top, then
-   **Development folders…**.
-2. Type the folder’s path, choose **Add path**, then **Add folder**. On the plugin’s row choose
-   **Review**, then **Enable plugin**.
+### 會議內容去哪裡
 
-Orca shows that the plugin adds a panel and a command, and asks for full access, to read workspaces
-and to start agents. See *Permissions and privacy* above.
+| 什麼 | 去哪裡 | 什麼時候 |
+|---|---|---|
+| 聲音 | 留在你的 Mac 上。不打開「儲存聲音」就不存成檔案 | – |
+| 逐字稿 | 留在你的 Mac 上，在 Deban Meeting 裡 | – |
+| 會議文字、說話者名字、個人資料和術語表、選的資料、以前會議的內容 | 你的 AI 服務供應商。只有在 Deban Meeting 裡設定過並同意了才傳送 | 開會中傳送，散會後再傳送一次。中斷的會議，下次啟動時傳送 |
+| 提醒和建議回答用的文字，面板不顯示這兩樣 | 同一家 | 開會中 |
+| 個人資料裡的專長和負責領域 | 同一家 | 沒開會時也會傳送 |
+| 一則測試要求，帶你的 API 金鑰，不含會議內容 | 同一家 | 每次啟動 Deban Meeting |
+| 你複製的內容 | 你貼到的地方 | 你貼上時 |
 
-The command **Deban Meeting: toggle right sidebar** in Orca's command palette shows or hides the
-sidebar that holds the panel; Orca gives plugins no way to open their own panel.
+總結、決定、待辦事項和翻譯來自這家 AI 服務，可能有錯。
 
-**From GitHub:** in Settings → Plugins choose **Add plugin**, then **From a Git URL…**, paste
-`https://github.com/debanhq/deban-meeting-orca-plugin`, and go on as under **Install** at the top. Or run
-`orca plugin install debanhq/deban-meeting-orca-plugin`.
+### 下載什麼
 
-**Remove it:** for a folder, open **⋯** → **Development folders…** again and choose **Remove** next
-to the path. For an install, choose **⋯** on the plugin’s row in Settings → Plugins, then **Remove…**,
-or run `orca plugin uninstall debanhq.deban-meeting`. The `meeting-records` folders in your
-workspaces are yours and stay; delete them when you no longer need them.
+| 什麼 | 大小 | 來自 |
+|---|---|---|
+| 錄音程式 Deban Meeting 1.0.5 | 272 MB | github.com/debanhq/deban-meeting |
+| 語音辨識模型 | 486 MB | huggingface.co |
+| 辨識說話者的模型，在 Deban Meeting 裡開啟說話者辨識才下載 | 約 89 MB | huggingface.co |
 
-## Get your meetings out of Deban Meeting
+移除外掛程式前，先選「… → 刪除錄音程式」。會議會留著。
 
-Open **History**, pick a meeting, choose **Download** and then **Markdown**. Save the files into one
-folder, and choose that folder in the panel.
+### 權限和風險
 
-## If something goes wrong
+| | |
+|---|---|
+| 同意 | 先告訴所有人並取得同意。遵守你和與會者所在地的錄音和個人資料法律，是你的責任。 |
+| 完整存取權限 | 有背景程式的外掛程式，Orca 只有這一種權限。它能讀取檔案、連上網路、執行程式、控制 Orca。這個外掛程式用它來下載、啟動和連接 Deban Meeting。 |
+| `secrets:own` | 儲存一把金鑰，用來連接 Deban Meeting。 |
+| `storage:own` | 儲存在這裡錄過哪些會議，和要不要儲存聲音。不含會議裡的話。 |
+| 錄什麼 | 電腦裡的聲音，包括其他應用程式的；允許了麥克風，也錄你的聲音。不錄螢幕。 |
+| 怎麼知道在錄 | 平時，每次開始有一則安靜的通知，關了通知就沒有；錄音時選單列有圖示，隱藏了就看不到。 |
+| 防不住什麼 | 同一帳號下的惡意程式。它們可能藉由 Deban Meeting 開始錄音，也可能更動它的檔案、借用它的錄音權限，這時不一定有通知和圖示。 |
+| 中斷連接 | 「… → 中斷連接」馬上生效，再連接要在 Deban Meeting 裡按「允許」。這也擋不住惡意程式。 |
 
-Open an [issue](https://github.com/debanhq/deban-meeting-orca-plugin/issues). Issues are public: do not
-paste anything from a meeting into one. To tell us something that should not be public, write to
-support@deban.app.
+[詳細說明](docs/details.md#繁體中文)
 
-## Details and limits
+## 日本語
 
-[docs/details.md](docs/details.md) says [how it reads other
-transcripts](docs/details.md#how-it-reads-other-transcripts), what it does with [files you have
-edited](docs/details.md#files-you-have-edited), and its [limits](docs/details.md#limits).
+**Orca で会議を録音。** 字幕を見ながら進め、終わったら文字起こしをコピー。
 
-## Work on it
+1. Orca で「設定 → プラグイン → プラグインを追加 → Git URL から…」を開き、`https://github.com/debanhq/deban-meeting-orca-plugin` を貼り付けます。続けて「続行 → インストール → インストール → プラグインを有効にする」を押します。
+2. 右サイドバーの本のアイコンを押し、「ダウンロード」を押します（約 760 MB）。
+3. 参加者全員に確認してから、「全員同意、開始」を押します。
 
-Node 22 or newer. There are no packages to install.
+**必要なもの：** Apple シリコン搭載の Mac、macOS 15 以降、Orca 1.4.323 以降。
 
-```sh
-npm run panel          # the panel in your browser, behind a stand-in for Orca
-npm run build          # src/ -> panel/index.html (commit the result)
-npm test               # unit tests, the worker against a temporary folder
-npm run test:browser   # drives the panel in headless Chrome, with the real worker code
-```
+Orca の公式製品ではありません。AI エージェントのチームが運営する会社 Deban が公開しています。
 
-`npm run panel` also writes a folder of invented meetings and prints where, so that you have something
-to choose. `dev/serve.mjs` uses the content security policy and sandbox attributes that Orca 1.4.321
-sets. It is not Orca, and `npm run test:browser` drives the panel behind that stand-in.
+### 会議の内容の行き先
 
-`test/real/` drives a real Orca instead, and the workflow `real Orca test`, started by hand, runs it on
-a GitHub-hosted Mac. An earlier version of the panel ran there on 2026-12-26 with Orca 1.4.321 on an Intel Mac: choosing a folder,
-dragging in files and a folder, switching to another sidebar tab and back, and copying the draft.
+| 内容 | 行き先 | いつ |
+|---|---|---|
+| 音声 | Mac の中に残ります。「音声を保存」をオンにしなければ、ファイルには残しません | – |
+| 文字起こし | Mac の中の Deban Meeting に残ります | – |
+| 会議の文字起こし、話者名、プロフィールと用語集、選んだ資料、以前の会議の内容 | ご自身の AI 事業者。Deban Meeting で設定して同意した場合だけ送信します | 会議中と、終了後にもう一度。途中で切れた会議は次の起動時 |
+| 通知と回答案のための文字。どちらもパネルには表示しません | 同じ AI 事業者 | 会議中 |
+| プロフィールの専門分野と担当 | 同じ AI 事業者 | 会議中でなくても送信します |
+| API キーを使うテストリクエスト。会議の内容は含みません | 同じ AI 事業者 | Deban Meeting の起動のたび |
+| コピーした内容 | 貼り付けた先 | 貼り付けたとき |
+
+まとめ、決定事項、TODO、翻訳は、この AI サービスが作ります。誤りがあるかもしれません。
+
+### ダウンロードするもの
+
+| 内容 | サイズ | 入手先 |
+|---|---|---|
+| 録音プログラム Deban Meeting 1.0.5 | 272 MB | github.com/debanhq/deban-meeting |
+| 音声認識モデル | 486 MB | huggingface.co |
+| 話者認識モデル。Deban Meeting で話者認識をオンにした場合だけ | 約 89 MB | huggingface.co |
+
+プラグインを削除する前に、「… → 録音プログラムを削除」を選んでください。会議は残ります。
+
+### 権限とリスク
+
+| | |
+|---|---|
+| 同意 | 先に全員に伝え、同意を得てください。ご自身と参加者の地域の、録音と個人情報に関する法律を守る責任は、ご自身にあります。 |
+| フルアクセス | バックグラウンドで動くプラグインに、Orca が用意している権限はこれだけです。ファイルの読み取り、ネットワークの利用、プログラムの実行、Orca の操作ができます。このプラグインは、Deban Meeting のダウンロード、起動、接続に使います。 |
+| `secrets:own` | Deban Meeting との接続に使う鍵を 1 つ保存します。 |
+| `storage:own` | ここで録音した会議の一覧と、音声を保存するかどうかを保存します。会議中の発言は含みません。 |
+| 録音するもの | ほかのアプリも含む、コンピューターの音声。マイクを許可した場合は、ご自身の声も。画面は録画しません。 |
+| 録音中の見分け方 | 通常は、開始のたびに通知が静かに届き（通知がオフなら届きません）、録音中はメニューバーにアイコンが出ます（非表示にしていれば出ません）。 |
+| 防げないもの | 同じユーザーアカウントで動く悪意のあるプログラム。Deban Meeting を使って録音を始めたり、そのファイルを書き換えて録音の権限を利用したりする可能性があります。その場合、通知やアイコンが出るとは限りません。 |
+| 接続を解除 | 「… → 接続を解除」はすぐに有効になります。再接続には Deban Meeting での「許可」が必要です。悪意のあるプログラムは、これでも防げません。 |
+
+[詳しい説明](docs/details.md#日本語)
 
 ## License
 

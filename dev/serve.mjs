@@ -1,17 +1,16 @@
 // A stand-in for Orca, to try the panel in a browser. It never talks to Orca or to the network.
-//   node dev/serve.mjs [--open] [--many] [--port 4173]
+//   node dev/serve.mjs [--open] [--port 4173]
 //
 // The policies are copied from Orca v1.4.321 (github.com/stablyai/orca):
 //   src/shared/plugins/frames/plugin-panel-shell.ts
 //   src/renderer/src/components/plugins/frames/plugin-frame-element.tsx
 import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { makeFixtures } from './make-fixtures.mjs'
-import { handlers } from '../worker/index.mjs'
+import { createSession } from '../worker/deban/session.mjs'
+import { createMeetings } from '../worker/meetings.mjs'
+import { recordHandlers } from '../worker/index.mjs'
 
 // Desktop app: an isolated <webview> guest with its own origin; this header is on every response.
 export const GUEST_CSP =
@@ -198,30 +197,37 @@ function listen(port, handler) {
 
 /**
  * Starts the host page and, on another origin, the panel. `requests` records every request made.
- * With `workspaces`, the plugin's real worker answers the panel; its files go into those folders, and
- * starting an agent is only written down in `launches`. No agent is ever started.
+ * With `recording`, the plugin's real worker answers the panel, with what it touches on the computer
+ * stood in for by the caller. What it shows in the status bar is written down in `statusBar`, and
+ * what it keeps is in `stored`. Anything else it might ask of Orca is refused.
  */
-export async function startHost({ port = 0, workspaces } = {}) {
+export async function startHost({ port = 0, recording } = {}) {
   const requests = []
-  const launches = []
-  const state = { launchError: '' }
-  const worker =
-    workspaces &&
-    handlers({
-      call: async (method, params) => {
-        if (method === 'workspace.list') return { workspaces, truncated: false }
-        if (method !== 'agent.launch') throw new Error(`not stood in for: ${method}`)
-        if (state.launchError) throw new Error(state.launchError)
-        launches.push(params)
-        return { terminalId: 'none' }
-      }
-    })
+  const statusBar = []
+  const secrets = new Map()
+  const stored = new Map()
+  const orcaHost = {
+    call: async (method, params) => {
+      if (method === 'secrets.get') return { value: secrets.get(params.key) ?? null }
+      if (method === 'secrets.set') return secrets.set(params.key, params.value), { ok: true }
+      if (method === 'secrets.delete') return secrets.delete(params.key), { ok: true }
+      if (method === 'statusBar.update') return statusBar.push(params), { ok: true }
+      if (method === 'storage.get') return { value: stored.get(params.key) ?? null }
+      if (method === 'storage.set') return stored.set(params.key, structuredClone(params.value)), { ok: true }
+      throw new Error(`not stood in for: ${method}`)
+    }
+  }
+  const meetings = createMeetings(orcaHost)
+  const session = recording && createSession(orcaHost, { ...recording, meetings })
+  const worker = session && recordHandlers(session, { host: orcaHost, meetings })
   const answer = (request, response) => {
     const body = []
     request.on('data', (chunk) => body.push(chunk))
     request.on('end', async () => {
       try {
         const { name, input } = JSON.parse(Buffer.concat(body).toString('utf8'))
+        // Without a recording the plugin has no answer to what the recording pages ask.
+        if (!Object.hasOwn(worker, name)) return response.writeHead(404).end()
         const output = await worker[name](input)
         response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(output))
       } catch (error) {
@@ -261,9 +267,10 @@ export async function startHost({ port = 0, workspaces } = {}) {
     hostUrl: `http://127.0.0.1:${host.address().port}/`,
     panelUrl: `${panelOrigin}/panel`,
     requests,
-    launches,
-    state,
+    statusBar,
+    stored,
     close: () => {
+      session?.stop()
       host.close()
       panel.close()
       host.closeAllConnections()
@@ -272,19 +279,20 @@ export async function startHost({ port = 0, workspaces } = {}) {
   }
 }
 
+// Tried by hand: a Mac that can record and has no Deban Meeting yet. Nothing on the computer is
+// looked at or started.
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2)
   const value = args.indexOf('--port') >= 0 ? Number(args[args.indexOf('--port') + 1]) : 4173
-  const made = mkdtempSync(join(tmpdir(), 'deban-meeting-'))
-  const demo = join(made, 'demo-workspace')
-  mkdirSync(demo)
-  const workspaces = [{ id: 'demo', name: 'demo-workspace', path: demo, hostId: 'local' }]
-  const host = await startHost({ port: value, workspaces }).catch(() => startHost({ port: 0, workspaces }))
-  const folder = join(made, 'invented-meetings')
-  makeFixtures(folder, { many: args.includes('--many') })
-  console.log(`Panel:                  ${host.hostUrl}`)
-  console.log(`Invented files to open: ${folder}`)
-  console.log(`A made-up workspace:    ${demo}  (no agent is ever started)`)
+  const recording = {
+    machine: () => '',
+    find: async () => null,
+    isDeban: async () => false,
+    aiSet: async () => false,
+    installer: { path: '', offer: () => ({ version: '1.0.5', bytes: 271_000_000, modelBytes: 486_000_000, host: 'github.com' }), present: async () => false, running: async () => false }
+  }
+  const host = await startHost({ port: value, recording }).catch(() => startHost({ port: 0, recording }))
+  console.log(`Panel:  ${host.hostUrl}`)
   console.log('Press Ctrl-C to stop.')
   if (args.includes('--open')) {
     const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open'

@@ -443,6 +443,8 @@ async function setUp() {
 
 async function chooseFolder() {
   const want = await expected(filesUnder(CHOSEN), WORK)
+  // The two ways of choosing are shown once asked for.
+  if (await inGuest(`document.getElementById('choose-folder')?.closest('[hidden]') !== null`)) await protocolClick(guest, query('#import-toggle'))
   const passed = await attempt('1 choose folder', 'real', 'a click opens the macOS dialog, and the folder picked there is read', async () => {
     const sheet = () => helper('ax', 'Orca').some((row) => row.AXRole === 'AXSheet' || row.AXSubrole === 'AXDialog')
     const how = await click(guest, query('#choose-folder'), sheet, 'open the folder dialog', { onlyReal: true }).catch((error) => {

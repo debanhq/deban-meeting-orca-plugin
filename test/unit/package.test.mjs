@@ -9,21 +9,31 @@ import { pickLanguage, STRINGS } from '../../src/lib/i18n.js'
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
 const panel = read('panel/index.html')
 
-test('the manifest asks for what the hand-off needs and no more', () => {
+test('the manifest asks for what recording needs and no more', () => {
   const manifest = JSON.parse(read('orca-plugin.json'))
   assert.equal(manifest.execution, 'trusted-worker')
   assert.equal(manifest.main, 'worker/index.mjs')
   // Orca refuses an install where a capability is a bare string.
-  assert.deepEqual(manifest.capabilities, [{ kind: 'workspace:read' }, { kind: 'agent:launch' }])
-  assert.deepEqual(Object.keys(manifest.contributes), ['commands', 'panels'])
+  // The key of the connection, and numbers of meetings: nothing of a workspace, and no agent.
+  assert.deepEqual(manifest.capabilities.map((each) => each.kind), ['secrets:own', 'storage:own'])
+  assert.deepEqual(Object.keys(manifest.contributes), ['commands', 'statusBarItems', 'panels'])
 })
 
-test('the worker loads no module that reaches the network or runs a program, and logs nothing', () => {
-  const sources = ['index', 'store', 'prompt'].map((name) => read(`worker/${name}.mjs`))
-  const imported = sources.flatMap((code) => [...code.matchAll(/^import .* from '([^']+)'/gm)].map((found) => found[1]))
-  assert.deepEqual([...new Set(imported)].sort(), ['./prompt.mjs', './store.mjs', 'node:crypto', 'node:fs/promises', 'node:path'])
-  for (const code of sources) {
-    assert.doesNotMatch(code, /\bfetch\s*\(|\bimport\s*\(|\brequire\s*\(|WebSocket|console\.|orca\.log/)
+const worker = ['index', 'meetings', 'deban/client', 'deban/pairing', 'deban/machine', 'deban/session']
+const imports = (name) => [...read(`worker/${name}.mjs`).matchAll(/^import .* from '([^']+)'/gm)].map((found) => found[1])
+
+test('the worker reaches no address but this computer’s, runs no program but three of the system’s, and logs nothing', () => {
+  const external = [...new Set(worker.flatMap(imports).filter((from) => from.startsWith('node:')))].sort()
+  assert.deepEqual(external, ['node:child_process', 'node:crypto', 'node:fs/promises', 'node:http', 'node:os', 'node:path'])
+  // Each of the two that could reach out is in one file.
+  assert.deepEqual(worker.filter((name) => imports(name).includes('node:http')), ['deban/client'])
+  assert.deepEqual(worker.filter((name) => imports(name).includes('node:child_process')), ['deban/machine'])
+  assert.match(read('worker/deban/client.mjs'), /host: '127\.0\.0\.1'/)
+  assert.doesNotMatch(read('worker/deban/client.mjs'), /https?:\/\//)
+  const programs = [...read('worker/deban/machine.mjs').matchAll(/launch\('([^']+)'/g)].map((found) => found[1])
+  assert.deepEqual([...new Set(programs)].sort(), ['/usr/bin/codesign', '/usr/bin/open', '/usr/sbin/lsof'])
+  for (const name of worker) {
+    assert.doesNotMatch(read(`worker/${name}.mjs`), /\bfetch\s*\(|\bimport\s*\(|\brequire\s*\(|WebSocket|console\.|orca\.log/, name)
   }
 })
 
@@ -45,8 +55,8 @@ test('the panel has no way to reach the network, to store data or to read markup
   ]
   for (const pattern of forbidden) assert.doesNotMatch(panel, pattern)
   const addresses = new Set(panel.match(/https?:\/\/[^\s'"`)]+/g))
-  // Orca asks before it opens either; no provider's page is linked.
-  assert.deepEqual([...addresses].sort(), ['https://deban.app/meeting/', 'https://github.com/debanian/Deban'])
+  // Orca asks before it opens one; no provider's page is linked. The download pages are for Windows.
+  assert.deepEqual([...addresses].sort(), ['https://deban.app/ja/meeting/download', 'https://deban.app/meeting/', 'https://deban.app/meeting/download', 'https://deban.app/zh-hant/meeting/download', 'https://deban.app/zh/meeting/download'])
 })
 
 test('every language has every text, of the same kind', () => {
@@ -59,7 +69,7 @@ test('every language has every text, of the same kind', () => {
 })
 
 test('the language follows Orca', () => {
-  const cases = { en: 'en', 'en-US': 'en', ja: 'ja', 'ja-JP': 'ja', zh: 'zh', 'zh-CN': 'zh', 'zh-Hant': 'en', 'zh-TW': 'en', de: 'en', '': 'en' }
+  const cases = { en: 'en', 'en-US': 'en', ja: 'ja', 'ja-JP': 'ja', zh: 'zh', 'zh-CN': 'zh', 'zh-Hant': 'zh-Hant', 'zh-TW': 'zh-Hant', de: 'en', '': 'en' }
   for (const [locale, language] of Object.entries(cases)) assert.equal(pickLanguage(locale), language, locale)
 })
 
