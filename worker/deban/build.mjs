@@ -27,8 +27,8 @@ const RELEASE = Object.freeze({
   release: Object.freeze({
     version: '1.0.6',
     url: 'https://github.com/debanhq/deban-meeting/releases/download/v1.0.6/Deban-1.0.6-macos-arm64.dmg',
-    size: null,
-    sha256: null
+    size: 271825122,
+    sha256: 'e4ea4090e0ab70f65f3d654d58928b23b21930660542db0ce891b3e607e84d51'
   }),
   // What that release's first start downloads by itself, for the person to know before.
   modelBytes: 486_000_000,
