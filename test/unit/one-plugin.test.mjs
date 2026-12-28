@@ -321,7 +321,8 @@ test('the sound of a meeting is passed on as Deban says it, and asked of nothing
   assert.deepEqual(await x.session.level(), { ok: false })
   x.session.start({ language: 'zh', fresh: true, consent: true })
   await until(() => x.session.state().phase === 'meeting', 'the meeting')
-  assert.deepEqual(await x.session.level(), { ok: false })   // a Deban from before there was such a thing
+  x.fake.state.sound = false   // a Deban from before there was such a thing
+  assert.deepEqual(await x.session.level(), { ok: false })
   x.fake.state.sound = { meeting: 'a'.repeat(32), microphone: { level: 0.4, heard: 'yes' }, notice: null }
   assert.deepEqual(await x.session.level(), { ok: true, id: 'a'.repeat(32), microphone: { level: 0.4, heard: 'yes' }, notice: null })
   const opened = x.opened.length

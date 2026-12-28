@@ -26,7 +26,7 @@ try {
 
   await step('the download shows how far it is, then goes on to what macOS has to allow', async () => {
     await click('#live-get')
-    for (let i = 0; i < 100 && !world.progress; i++) await sleep(50)
+    for (const from = Date.now(); !world.progress && Date.now() - from < 20_000; ) await sleep(50)
     world.progress(135_000_000, 271_731_938)
     await until(`document.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow') === '50'`)
     world.finish()

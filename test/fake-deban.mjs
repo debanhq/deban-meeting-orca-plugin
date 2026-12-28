@@ -164,8 +164,12 @@ export async function startFakeDeban({ pairFolder, port = 0 } = {}) {
       return { permissions: state.setup.permissions }
     }
     if (method === 'GET' && path === '/v1/sound') {
-      if (!state.sound) throw refuse(404, 'not_found')
-      return state.sound
+      // Deban 1.0.5 always answers: the two sides of its own meeting, or that there is none. `false`
+      // stands in for a Deban from before there was such a thing.
+      if (state.sound === false) throw refuse(404, 'not_found')
+      if (state.sound) return state.sound
+      const side = () => ({ level: 0, heard: 'notYet' })
+      return state.current ? { meeting: state.current, microphone: side(), computer: side(), notice: null } : { meeting: null, notice: null }
     }
     if (method === 'POST' && path === '/v1/disconnect') {
       if (!state.features?.includes('disconnect')) throw refuse(404, 'not_found')

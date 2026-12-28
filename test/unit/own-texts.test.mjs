@@ -58,18 +58,27 @@ const find = (node, id) => {
   return node.id === id ? node : find(node.children, id)
 }
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+// By the clock: a busy machine comes to the page's turns late.
+async function until(check, what) {
+  const from = Date.now()
+  while (!check()) {
+    if (Date.now() - from > 20_000) assert.fail(`never: ${what}`)
+    await pause(10)
+  }
+}
 
 const base = { id: 'a'.repeat(32), total: 0, title: 'W', missing: [], todos: [] }
 const meeting = { phase: 'meeting', meeting: { ...base, state: 'recording' } }
 const ended = (more) => ({ phase: 'ended', meeting: { ...base, state: 'final', complete: true, ...more } })
 
-async function shown(t, answers, wait = 20) {
+async function shown(t, answers) {
+  let asked = false
   globalThis.window = {
     orca: {
       plugin: {
         request: async (name) =>
           name === 'record.state' ? { ok: true, rev: 0, from: 0, lines: [], ...real(answers.state) }
-            : name === 'record.level' ? answers.level ?? { ok: false }
+            : name === 'record.level' ? ((asked = true), answers.level ?? { ok: false })
               : { ok: true, workspaces: [], meetings: [] }
       }
     }
@@ -77,7 +86,9 @@ async function shown(t, answers, wait = 20) {
   const page = createRecord({ h, t: translator('zh'), language: () => 'zh', render: () => {}, leave: () => {}, address: '', handOff: () => {} })
   t.after(() => page.close())
   page.open()
-  await pause(wait)
+  // With a sound answer to give, the page has to have asked for it: it does so only at its next turn.
+  if (answers.level) await until(() => asked, 'asked about the sound')
+  await pause(20)
   return page
 }
 
@@ -89,7 +100,7 @@ const sound = (notice, microphone = 'yes') => ({ ok: true, id: base.id, notice, 
 test('during a meeting, no notice tells the plugin’s own person to quit and open again', async (t) => {
   for (const notice of NOTICES) {
     for (const microphone of ['yes', 'no']) {
-      const page = await shown(t, { state: { ...meeting, own: true }, level: sound(notice, microphone) }, 300)
+      const page = await shown(t, { state: { ...meeting, own: true }, level: sound(notice, microphone) })
       const text = words(page.page())
       assert.ok(!saysSo(text), `${notice}: ${text}`)
       page.close()
@@ -98,7 +109,7 @@ test('during a meeting, no notice tells the plugin’s own person to quit and op
 })
 
 test('the other person is told their own way', async (t) => {
-  const page = await shown(t, { state: { ...meeting, own: false }, level: sound('computer_deaf') }, 300)
+  const page = await shown(t, { state: { ...meeting, own: false }, level: sound('computer_deaf') })
   assert.ok(words(page.page()).includes(translator('zh')('sound_computer_deaf_theirs')))
 })
 
@@ -125,8 +136,7 @@ test('no other state tells the plugin’s own person to quit and open again', as
 
 test('the restart button a notice promised is there after the meeting', async (t) => {
   const answers = { state: { ...meeting, own: true }, level: sound('computer_deaf') }
-  const page = await shown(t, answers, 300)
+  const page = await shown(t, answers)
   answers.state = { ...ended(), own: true, rev: 1 }
-  await pause(1100)
-  assert.ok(find(page.page(), 'live-restart'))
+  await until(() => find(page.page(), 'live-restart'), 'the restart button')
 })

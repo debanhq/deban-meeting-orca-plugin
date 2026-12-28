@@ -19,12 +19,15 @@ import { startFakeDeban } from '../fake-deban.mjs'
 const t = translator('zh')
 const OWN = '/downloaded/Deban.app'
 const pause = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms))
+// Waited for by the clock, not by a count of turns: the page asks again only every five seconds after
+// an empty answer (record-view.js, SLOW_TICKS), and a busy machine is slower than that.
+const PATIENCE = 20_000
 async function until(check, what) {
-  for (let i = 0; i < 500; i++) {
-    if (await check()) return
+  const from = Date.now()
+  while (!(await check())) {
+    if (Date.now() - from > PATIENCE) assert.fail(`never: ${what}`)
     await pause()
   }
-  assert.fail(`never: ${what}`)
 }
 // A stand-in for the DOM, enough for the page: the captions are added to a list that is there.
 const h = (tag, props = {}, ...children) => {
@@ -314,6 +317,7 @@ test('asleep: an earlier meeting that is pressed is opened and stays', async (co
   const row = x.row()
   x.page.open()
   row.onclick()
+  await until(() => words(x.page.page()).includes('周五之前把说明写好。') && x.recorder.opened === 1, 'the meeting and the recorder')
   await x.settled()
   assert.ok(words(x.page.page()).includes('周五之前把说明写好。'), words(x.page.page()))
   assert.deepEqual(x.alarm(), [])
@@ -324,6 +328,7 @@ test('asleep: back on the page of an ended meeting, it is still there, and the r
   const x = await asleep(context)
   await x.rest()
   x.page.open()
+  await until(() => x.at('live-new') && words(x.page.page()).includes('周五之前把说明写好。') && x.recorder.opened === 1, 'the meeting and the recorder')
   await x.settled()
   assert.ok(x.at('live-new') && words(x.page.page()).includes('周五之前把说明写好。'), words(x.page.page()))
   assert.deepEqual(x.alarm(), [])
@@ -362,7 +367,9 @@ test('asleep: the start page from idle, started again with no word of a fault', 
   await x.rest()
   x.page.open()
   const seen = new Set()
-  for (let i = 0; i < 200; i++) {
+  // Watched for two seconds, and until the start page and the recorder are there.
+  const there = () => x.at('live-consent') && x.recorder.opened === 1
+  for (const from = Date.now(); Date.now() - from < 2000 || (!there() && Date.now() - from < PATIENCE); ) {
     for (const id of ['live-problem', 'live-fault']) if (x.at(id)) seen.add(`${id}: ${words(x.at(id))}`)
     await pause()
   }
@@ -557,25 +564,12 @@ test('while the request is on its way there is no cancel to press', async (conte
 })
 
 
-// The page asks about the sound every 250 ms, and only at every twentieth turn after it got nothing
-// (record-view.js, SLOW_TICKS): a sentence about the sound is waited for until it is there, for as
-// long as a few of those slow turns take, by the clock.
-const SLOW_ASK = 20 * 250
-async function soundSaid(x, what) {
-  const from = Date.now()
-  while (!x.at('live-sound')) {
-    if (Date.now() - from > 3 * SLOW_ASK) assert.fail(`never: ${what}, at ${words(x.page.page())}`)
-    await pause()
-  }
-}
-
 // A meeting with both sounds, and Deban's one sentence saying the computer's is being connected again.
 async function lost(context, microphone = 'granted') {
   const x = await plugin(context)
   Object.assign(x.fake.state, {
     microphone, setup: { permissions: { microphone, computer: 'granted' }, names: ['A'] },
     // Deban 1.0.5 always answers, with nothing to say until there is something.
-    sound: { meeting: null, notice: null }
   })
   x.page.open()
   await until(() => x.at('live-consent'), 'the start page')
@@ -587,7 +581,7 @@ async function lost(context, microphone = 'granted') {
     meeting: x.fake.state.current, notice: 'computer_lost', computer: { heard: 'no' },
     ...(microphone === 'granted' ? { microphone: { level: 0.2, heard: 'yes' } } : {})
   }
-  await soundSaid(x, 'the sentence about the sound')
+  await until(() => x.at('live-sound'), 'the sentence about the sound')
   return x
 }
 
@@ -602,7 +596,7 @@ test('paused from the panel or from Deban: nothing is recorded, the microphone s
     await until(() => x.bar.text.startsWith('❚❚ 已暂停'), x.bar.text)
     x.fake.set({ state: 'recording', reason: undefined })
     await until(() => x.at('live-status')?.title !== t('live_paused'), 'going on again')
-    await soundSaid(x, 'the sentence about the sound again')
+    await until(() => x.at('live-sound'), 'the sentence about the sound again')
   }
 })
 
@@ -654,7 +648,7 @@ test('Deban not answering: the page and the list say they cannot tell, not that 
   assert.ok(!card().includes('录音中'), card())
   assert.ok(!words(x.page.home().pill).includes('未在会议中'), words(x.page.home().pill))
   // And when it is out of reach altogether, the list still does not say there is no meeting.
-  for (let i = 0; i < 1500 && x.session.state().phase !== 'lost'; i++) await pause()
+  await until(() => x.session.state().phase === 'lost', 'out of reach')
   assert.equal(x.session.state().phase, 'lost')
   await pause(1200)
   assert.ok(card().includes('暂时连不上'), card())
@@ -676,7 +670,7 @@ test('the list says, beside recording, what is not coming in, in the words of th
   assert.ok(card().includes('录音中'), card())
   assert.ok(!card().includes(t('sh_b_silent')), card())
   sound('yes')
-  for (let i = 0; i < 900 && card().includes(t('sh_a_maybe')); i++) await pause()
+  await until(() => !card().includes(t('sh_a_maybe')), 'the sentence gone')
   assert.ok(!card().includes(t('sh_a_maybe')), card())
 })
 
@@ -964,6 +958,7 @@ for (const [chosen, changed] of [[true, false], [false, true]]) {
     x.up.on = false
     x.fake.state.savesAudio = changed
     await x.startPage()
+    await until(() => x.at('start-saves'), 'the switch')
     await pause(80)
     assert.equal(x.at('start-saves').checked, chosen, 'the choice kept')
     const before = x.asked().length
@@ -979,6 +974,7 @@ test('the switch pressed while Deban is not running is kept, shown, and told bef
   await x.startPage()
   x.at('start-saves').onchange({ target: { checked: true } })
   await until(() => x.kept.get('sound')?.on === true, 'kept')
+  await until(() => x.at('start-saves'), 'the switch')
   await pause(80)
   assert.equal(x.at('start-saves').checked, true)
   assert.equal(x.up.opened, 0)

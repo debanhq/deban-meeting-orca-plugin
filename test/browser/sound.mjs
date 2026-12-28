@@ -104,6 +104,11 @@ try {
       if (each.open) await page.click(`#recent-${id}`)
       else if (!each.stay && (await page.evaluate(`Boolean(document.querySelector('#record'))`))) await page.click('#record')
       await new Promise((resolve) => setTimeout(resolve, 500))
+      // A slow machine may not have drawn it all yet: the words looked for below are waited for first.
+      const words = NAMES[language]
+      const wanted = each.name === 'start' ? [words.question, words.consent, words.saves] : each.name === 'recording' ? [words.pause, words.end] : each.name === 'ended' ? [words.copyAll] : each.name === 'home' ? [words.more] : []
+      const all = `(() => { const said = (${LOOK}).said; return ${JSON.stringify(wanted)}.every((word) => said.includes(word)) })()`
+      if (wanted.length) await page.waitFor(all).catch(() => {})
       const { said, wide, covered, nameless } = await page.evaluate(LOOK)
       const where = `${language} / ${each.name}`
       if (wide > 0) faults.push(`${where}: ${wide}px wider than the panel`)
@@ -111,8 +116,6 @@ try {
       if (nameless.length) faults.push(`${where}: a button with no name: ${nameless.join(' ')}`)
       const raw = said.match(/\b(?:live|sh|app|new|sound|fault|s|copy|report|disconnect|uns|sum)_[A-Za-z_]+\b|undefined|\[object|NaN|\{\w*\}/g)
       if (raw) faults.push(`${where}: not put into words: ${[...new Set(raw)].join(' ')}`)
-      const words = NAMES[language]
-      const wanted = each.name === 'start' ? [words.question, words.consent, words.saves] : each.name === 'recording' ? [words.pause, words.end] : each.name === 'ended' ? [words.copyAll] : each.name === 'home' ? [words.more] : []
       for (const word of wanted) if (!said.includes(word)) faults.push(`${where}: missing “${word}”`)
       if (shots) writeFileSync(join(shots, `${language}-${each.name.replaceAll(' ', '-')}.png`), await page.screenshot())
       seen += 1

@@ -40,7 +40,7 @@ const STATES = [
   { phase: 'meeting', meeting: meeting({ state: 'recording' }) },
   { phase: 'meeting', meeting: meeting({ state: 'paused' }) },
   { phase: 'ended', meeting: meeting({ computerSilent: true }) },
-  { phase: 'setup', setup: { ready: false, permissions: { microphone: 'notAsked', computer: 'notAsked' }, names: null, models: { state: 'waiting' } } }
+  { phase: 'setup', setup: { ready: false, permissions: { microphone: 'notAsked', computer: 'notAsked' }, models: { state: 'waiting' } } }
 ].flatMap((state) => [{ ...state, own: true, connected: true, downloaded: true }, { ...state, own: false, connected: true }])
 
 // What a press sends that cannot be taken back, or that records.

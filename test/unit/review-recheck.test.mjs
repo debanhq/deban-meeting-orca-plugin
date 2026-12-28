@@ -16,12 +16,15 @@ import { startFakeDeban } from '../fake-deban.mjs'
 import { sent as real } from './sent.mjs'
 
 const pause = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms))
+// Waited for by the clock, not by a count of turns: the page asks again only every five seconds after
+// an empty answer (record-view.js, SLOW_TICKS), and a busy machine is slower than that.
+const PATIENCE = 20_000
 async function until(ok, what) {
-  for (let i = 0; i < 400; i++) {
-    if (await ok()) return
+  const from = Date.now()
+  while (!(await ok())) {
+    if (Date.now() - from > PATIENCE) assert.fail(`never: ${what}`)
     await pause()
   }
-  assert.fail(`never: ${what}`)
 }
 const temporary = (t) => {
   const work = realpathSync(mkdtempSync(join(tmpdir(), 'recheck-test-')))
