@@ -2,7 +2,7 @@
 // process does of that, with Deban stood in for. No program is started.
 import assert from 'node:assert/strict'
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { release, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { openApp } from '../../worker/deban/machine.mjs'
@@ -450,7 +450,10 @@ test('the details of a problem hold versions, the system, the code, the kind and
   const report = await x.session.report()
   assert.deepEqual(Object.keys(report).sort(), ['at', 'code', 'kind', 'ok', 'system', 'version'])
   assert.match(report.version, /^\d+\.\d+\.\d+.* \/ 1\.0\.5$/)
-  assert.match(report.system, /^macOS \(Darwin [\d.]+\)$/)
+  // The system's own number and nothing besides. A Mac's is digits and dots; the machine that runs
+  // these tests elsewhere may add to it, as "7.0.0-1018-aws".
+  assert.equal(report.system, `macOS (Darwin ${release()})`)
+  if (process.platform === 'darwin') assert.match(report.system, /^macOS \(Darwin [\d.]+\)$/)
   assert.doesNotMatch(JSON.stringify(report), /Weekly|downloaded|Users|[0-9a-f]{32}/)
 })
 

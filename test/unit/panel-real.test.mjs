@@ -557,11 +557,25 @@ test('while the request is on its way there is no cancel to press', async (conte
 })
 
 
+// The page asks about the sound every 250 ms, and only at every twentieth turn after it got nothing
+// (record-view.js, SLOW_TICKS): a sentence about the sound is waited for until it is there, for as
+// long as a few of those slow turns take, by the clock.
+const SLOW_ASK = 20 * 250
+async function soundSaid(x, what) {
+  const from = Date.now()
+  while (!x.at('live-sound')) {
+    if (Date.now() - from > 3 * SLOW_ASK) assert.fail(`never: ${what}, at ${words(x.page.page())}`)
+    await pause()
+  }
+}
+
 // A meeting with both sounds, and Deban's one sentence saying the computer's is being connected again.
 async function lost(context, microphone = 'granted') {
   const x = await plugin(context)
   Object.assign(x.fake.state, {
-    microphone, setup: { permissions: { microphone, computer: 'granted' }, names: ['A'] }
+    microphone, setup: { permissions: { microphone, computer: 'granted' }, names: ['A'] },
+    // Deban 1.0.5 always answers, with nothing to say until there is something.
+    sound: { meeting: null, notice: null }
   })
   x.page.open()
   await until(() => x.at('live-consent'), 'the start page')
@@ -573,7 +587,7 @@ async function lost(context, microphone = 'granted') {
     meeting: x.fake.state.current, notice: 'computer_lost', computer: { heard: 'no' },
     ...(microphone === 'granted' ? { microphone: { level: 0.2, heard: 'yes' } } : {})
   }
-  await until(() => x.at('live-sound'), `the sentence about the sound, at ${words(x.page.page())}`)
+  await soundSaid(x, 'the sentence about the sound')
   return x
 }
 
@@ -587,7 +601,8 @@ test('paused from the panel or from Deban: nothing is recorded, the microphone s
     assert.ok(!x.at('live-sound') && !x.at('live-silent'), words(x.page.page()))
     await until(() => x.bar.text.startsWith('❚❚ 已暂停'), x.bar.text)
     x.fake.set({ state: 'recording', reason: undefined })
-    await until(() => x.at('live-status')?.title !== t('live_paused') && x.at('live-sound'), 'going on again')
+    await until(() => x.at('live-status')?.title !== t('live_paused'), 'going on again')
+    await soundSaid(x, 'the sentence about the sound again')
   }
 })
 
