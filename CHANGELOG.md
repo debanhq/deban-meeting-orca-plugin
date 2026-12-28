@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- The description in Orca’s plugin list is now also in Chinese and Japanese. Nothing else changed.
+
 ## 0.3.1
 
 - **Pick the meeting language** on the start page: Japanese, Chinese or English. This needs Deban Meeting
