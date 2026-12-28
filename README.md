@@ -6,7 +6,8 @@
 
 1. In Orca, open **Settings → Plugins → Add plugin → From a Git URL…** and paste `https://github.com/debanhq/deban-meeting-orca-plugin`. Then **Continue → Install → Install → Enable plugin**.
 2. Click the book icon in the right sidebar, then **Download** (about 760 MB).
-3. Ask everyone in the meeting, then press **All agreed, start**.
+3. **Before your first meeting, set its language. It starts as Japanese.** Go back to the panel’s home and choose **… → Open Deban Meeting → Skip**. On its **Start meeting** page, set **Source**.
+4. Back in Orca, ask everyone in the meeting, then press **All agreed, start**.
 
 **Needs:** a Mac with Apple silicon, macOS 15 or later, Orca 1.4.323 or later.
 
@@ -61,7 +62,8 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 
 1. 在 Orca 里打开“设置 → 插件 → 添加插件 → 从 Git URL…”，贴上 `https://github.com/debanhq/deban-meeting-orca-plugin`。再点“继续 → 安装 → 安装 → 启用插件”。
 2. 点右侧边栏的书本图标，点“下载”（约 760 MB）。
-3. 先问过所有参会者，再点“都同意，开始”。
+3. **第一次录之前，先选会议语言，默认是日语。** 回到面板首页，点“… → 打开 Deban Meeting → 跳过”，在“开始会议”页选“源语言”。
+4. 回到 Orca，先问过所有参会者，再点“都同意，开始”。
 
 **需要：** Apple 芯片的 Mac，macOS 15 或更新版本，Orca 1.4.323 或更新版本。
 
@@ -112,7 +114,8 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 
 1. 在 Orca 裡打開「設定 → 外掛程式 → 新增外掛程式 → 從 Git URL…」，貼上 `https://github.com/debanhq/deban-meeting-orca-plugin`。再按「繼續 → 安裝 → 安裝 → 啟用外掛程式」。
 2. 按右側邊欄的書本圖示，按「下載」（約 760 MB）。
-3. 先問過所有與會者，再按「都同意，開始」。
+3. **第一次錄之前，先選會議語言，預設是日語。** 回到面板首頁，按「… → 打開 Deban Meeting → 跳過」，在「開始會議」頁選「源語言」。
+4. 回到 Orca，先問過所有與會者，再按「都同意，開始」。
 
 **需要：** Apple 晶片的 Mac，macOS 15 或更新版本，Orca 1.4.323 或更新版本。
 
@@ -163,7 +166,8 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 
 1. Orca で「設定 → プラグイン → プラグインを追加 → Git URL から…」を開き、`https://github.com/debanhq/deban-meeting-orca-plugin` を貼り付けます。続けて「続行 → インストール → インストール → プラグインを有効にする」を押します。
 2. 右サイドバーの本のアイコンを押し、「ダウンロード」を押します（約 760 MB）。
-3. 参加者全員に確認してから、「全員同意、開始」を押します。
+3. **初めて録音する前に、会議の言語を選びます。初期設定は日本語です。** パネルのホームに戻り、「… → Deban Meeting を開く → スキップ」を押し、「会議を開始」の画面で「会議の言語」を選びます。
+4. Orca に戻り、参加者全員に確認してから、「全員同意、開始」を押します。
 
 **必要なもの：** Apple シリコン搭載の Mac、macOS 15 以降、Orca 1.4.323 以降。
 
