@@ -4,10 +4,9 @@
 
 ![A meeting being recorded, with live captions](docs/listing/1-recording.png)
 
-1. In Orca, open **Settings → Plugins → Add plugin → From a Git URL…** and paste `https://github.com/debanhq/deban-meeting-orca-plugin`. Then **Continue → Install → Install → Enable plugin**.
-2. Click the book icon in the right sidebar, then **Download** (about 760 MB).
-3. **Before your first meeting, set its language. It starts as Japanese.** Go back to the panel’s home and choose **… → Open Deban Meeting → Skip**. On its **Start meeting** page, set **Source**.
-4. Back in Orca, ask everyone in the meeting, then press **All agreed, start**.
+1. In Orca, open **Settings → Plugins** and search for **Deban Meeting**. Then **Review & install → Install & enable → Install**.
+2. Click the book icon in the right sidebar, then **Download** (about {total} MB).
+3. Pick the meeting language. Ask everyone in the meeting, then press **All agreed, start**.
 
 **Needs:** a Mac with Apple silicon, macOS 15 or later, Orca 1.4.323 or later.
 
@@ -35,9 +34,11 @@ The AI service gives you the summary, decisions, to-dos and translation. They ca
 
 | What | Size | From |
 |---|---|---|
-| Deban Meeting 1.0.5, the recorder | 272 MB | github.com/debanhq/deban-meeting |
+| Deban Meeting {version}, the recorder | {app} MB | github.com/debanhq/deban-meeting |
 | Speech model | 486 MB | huggingface.co |
 | Speaker model, only if you turn on speaker recognition in Deban Meeting | about 89 MB | huggingface.co |
+
+If plugin 0.3.0 downloaded the recorder for you, the start page offers **Update the recorder**. Your meetings stay.
 
 Before you remove the plugin, choose **… → Delete the recorder**. Your meetings stay.
 
@@ -60,10 +61,9 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 
 **在 Orca 里录会议。** 边开边看字幕，散会后复制文字记录。
 
-1. 在 Orca 里打开“设置 → 插件 → 添加插件 → 从 Git URL…”，贴上 `https://github.com/debanhq/deban-meeting-orca-plugin`。再点“继续 → 安装 → 安装 → 启用插件”。
-2. 点右侧边栏的书本图标，点“下载”（约 760 MB）。
-3. **第一次录之前，先选会议语言，默认是日语。** 回到面板首页，点“… → 打开 Deban Meeting → 跳过”，在“开始会议”页选“源语言”。
-4. 回到 Orca，先问过所有参会者，再点“都同意，开始”。
+1. 在 Orca 里打开“设置 → 插件”，搜 **Deban Meeting**。再点“审核并安装 → 安装并启用 → 安装”。
+2. 点右侧边栏的书本图标，点“下载”（约 {total} MB）。
+3. 先选会议语言。问过所有参会者，再点“都同意，开始”。
 
 **需要：** Apple 芯片的 Mac，macOS 15 或更新版本，Orca 1.4.323 或更新版本。
 
@@ -87,9 +87,11 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 
 | 什么 | 大小 | 来自 |
 |---|---|---|
-| 录音程序 Deban Meeting 1.0.5 | 272 MB | github.com/debanhq/deban-meeting |
+| 录音程序 Deban Meeting {version} | {app} MB | github.com/debanhq/deban-meeting |
 | 语音模型 | 486 MB | huggingface.co |
 | 认人的模型，在 Deban Meeting 里打开认人功能才下载 | 约 89 MB | huggingface.co |
+
+录音程序是插件 0.3.0 下载的话，开始页会有“更新录音程序”。会议会留着。
 
 移除插件前，先选“… → 删除录音程序”。会议会留着。
 
@@ -112,10 +114,9 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 
 **在 Orca 裡錄會議。** 邊開邊看字幕，散會後複製逐字稿。
 
-1. 在 Orca 裡打開「設定 → 外掛程式 → 新增外掛程式 → 從 Git URL…」，貼上 `https://github.com/debanhq/deban-meeting-orca-plugin`。再按「繼續 → 安裝 → 安裝 → 啟用外掛程式」。
-2. 按右側邊欄的書本圖示，按「下載」（約 760 MB）。
-3. **第一次錄之前，先選會議語言，預設是日語。** 回到面板首頁，按「… → 打開 Deban Meeting → 跳過」，在「開始會議」頁選「源語言」。
-4. 回到 Orca，先問過所有與會者，再按「都同意，開始」。
+1. 在 Orca 裡打開「設定 → 外掛」，搜尋 **Deban Meeting**。再按「檢閱並安裝 → 安裝並啟用 → 安裝」。
+2. 按右側邊欄的書本圖示，按「下載」（約 {total} MB）。
+3. 先選會議語言。問過所有與會者，再按「都同意，開始」。
 
 **需要：** Apple 晶片的 Mac，macOS 15 或更新版本，Orca 1.4.323 或更新版本。
 
@@ -139,9 +140,11 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 
 | 什麼 | 大小 | 來自 |
 |---|---|---|
-| 錄音程式 Deban Meeting 1.0.5 | 272 MB | github.com/debanhq/deban-meeting |
+| 錄音程式 Deban Meeting {version} | {app} MB | github.com/debanhq/deban-meeting |
 | 語音辨識模型 | 486 MB | huggingface.co |
 | 辨識說話者的模型，在 Deban Meeting 裡開啟說話者辨識才下載 | 約 89 MB | huggingface.co |
+
+錄音程式是外掛程式 0.3.0 下載的話，開始頁會有「更新錄音程式」。會議會留著。
 
 移除外掛程式前，先選「… → 刪除錄音程式」。會議會留著。
 
@@ -164,10 +167,9 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 
 **Orca で会議を録音。** 字幕を見ながら進め、終わったら文字起こしをコピー。
 
-1. Orca で「設定 → プラグイン → プラグインを追加 → Git URL から…」を開き、`https://github.com/debanhq/deban-meeting-orca-plugin` を貼り付けます。続けて「続行 → インストール → インストール → プラグインを有効にする」を押します。
-2. 右サイドバーの本のアイコンを押し、「ダウンロード」を押します（約 760 MB）。
-3. **初めて録音する前に、会議の言語を選びます。初期設定は日本語です。** パネルのホームに戻り、「… → Deban Meeting を開く → スキップ」を押し、「会議を開始」の画面で「会議の言語」を選びます。
-4. Orca に戻り、参加者全員に確認してから、「全員同意、開始」を押します。
+1. Orca で「設定 → プラグイン」を開き、**Deban Meeting** を検索します。続けて「確認してインストール → インストールして有効化 → インストール」を押します。
+2. 右サイドバーの本のアイコンを押し、「ダウンロード」を押します（約 {total} MB）。
+3. 会議の言語を選びます。参加者全員に確認してから、「全員同意、開始」を押します。
 
 **必要なもの：** Apple シリコン搭載の Mac、macOS 15 以降、Orca 1.4.323 以降。
 
@@ -191,9 +193,11 @@ Orca の公式製品ではありません。AI エージェントのチームが
 
 | 内容 | サイズ | 入手先 |
 |---|---|---|
-| 録音プログラム Deban Meeting 1.0.5 | 272 MB | github.com/debanhq/deban-meeting |
+| 録音プログラム Deban Meeting {version} | {app} MB | github.com/debanhq/deban-meeting |
 | 音声認識モデル | 486 MB | huggingface.co |
 | 話者認識モデル。Deban Meeting で話者認識をオンにした場合だけ | 約 89 MB | huggingface.co |
+
+プラグイン 0.3.0 で録音プログラムをダウンロードした場合は、開始画面に「録音プログラムを更新」が出ます。会議は残ります。
 
 プラグインを削除する前に、「… → 録音プログラムを削除」を選んでください。会議は残ります。
 

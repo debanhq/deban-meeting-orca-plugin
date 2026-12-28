@@ -464,6 +464,21 @@ details.script .cap { margin-top: 10px; padding: 0; }
 .progress-row .progress { flex: 1; }
 .sources { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--text2); text-align: center; }
 
+/* The meeting's language: a globe and one button for each. */
+.tongues { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tongues .globe { flex: none; display: flex; color: var(--text2); }
+.panel .tongues .btn { flex: 1 1 0; min-width: max-content; padding-inline: 6px; white-space: nowrap; }
+.panel .tongues .btn[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tongue-tag .globe { display: flex; }
+.tongue-tag { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text2); white-space: nowrap; }
+@container panel (max-width: 269px) {
+  .panel #language-card { padding: 8px; }
+  .tongues { gap: 4px; }
+  .panel .tongues .btn { padding-inline: 4px; }
+  .tongue-tag .globe { display: none; }
+  .bar:has(.tongue-tag) > .mark { display: none; }
+}
+
 /* A switch: a box drawn as one, and the button that asks for a permission. */
 .switch { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
 .switch > span { flex: 1; }

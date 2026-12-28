@@ -12,6 +12,9 @@ import { pairWith, prepareSecret } from './pairing.mjs'
 const SECRET = 'deban-connection'
 const ITEM = 'recording'
 const SOUND = ['microphone', 'computer']
+// The languages a meeting can be in, as Deban names them.
+export const MEETING_LANGUAGES = ['ja', 'zh', 'en']
+const tongueOf = (value) => (MEETING_LANGUAGES.includes(value) ? value : '')
 const MANIFEST = new URL('../../orca-plugin.json', import.meta.url)
 // The program the plugin started: Deban's own launcher, with the plugin's word after it.
 const STARTED_HERE = / --orca( |$)/
@@ -31,7 +34,11 @@ export const HOLD_FOR = 60_000
 // While one of these lasts the plugin is at work, and the wait is counted from its end.
 const AT_WORK = new Set(['checking', 'downloading', 'opening', 'pairing', 'loading', 'waiting', 'meeting', 'finishing'])
 // Where the person's choice about saving the sound is kept, for the copy this plugin fetched.
+// Under these the panel may be on its start page: nothing under way, or a meeting that is over.
+const START_PAGE = new Set(['idle', 'ended', 'failed'])
 const SOUND_CHOICE = 'sound'
+// What Deban last said of the meeting's language: whether it takes one from here, and which one.
+const TONGUE_KEPT = 'language'
 const BUSY = new Set(['checking', 'downloading', 'opening', 'pairing', 'loading', 'models', 'startFailed', 'waiting', 'meeting', 'finishing'])
 
 const WORDS = {
@@ -214,16 +221,27 @@ export function createSession(host, system = {}) {
   }
   // Whether the page the yes was pressed on said the sound is saved, or nothing of it (undefined).
   let keeping
+  // The meeting language picked on that page ('' for none), and the one Deban last said it remembers,
+  // or the one the running meeting was begun in. Deban is told only as a meeting is begun.
+  let picked = ''
+  let spokenIn = ''
+  // The one a start under way was sent with, kept once that meeting is there.
+  let sentTongue = ''
+  // As last heard, kept in the plugin's storage: what the start page shows while Deban cannot be asked,
+  // as after Orca was started again and the recorder had gone by itself.
+  let tongueKept
+  let tongueRead = null
   /** A yes pressed while something is under way: it goes with that, or is said to have started nothing. */
-  function join(load, saves) {
+  function join(load, saves, tongue) {
     // A meeting is there, or Deban has been asked for one: that is what the page shows.
     if (view.phase === 'meeting' || view.phase === 'waiting' || hold?.sent) return
     // One start at a time: a yes from another panel, or with the switch the other way, changes nothing
     // of the one under way. The meeting's page says what that one was begun with. The same yes pressed
     // again only counts the minute anew.
-    if (hold && (saves !== keeping || (load && hold.load && load !== hold.load))) return
+    if (hold && (saves !== keeping || tongue !== picked || (load && hold.load && load !== hold.load))) return
     if (beginRun === run && ['checking', 'opening', 'pairing', 'loading'].includes(view.phase)) {
       keeping = saves
+      picked = tongue
       wanted = true
       clearUnstarted()
       return holdFrom(load)
@@ -286,6 +304,24 @@ export function createSession(host, system = {}) {
     choice = next
     void host.call('storage.set', { key: SOUND_CHOICE, value: next }).catch(() => {})
   }
+  const readTongue = () =>
+    (tongueRead ??= host.call('storage.get', { key: TONGUE_KEPT }).then(({ value }) => {
+      if (typeof value?.takes === 'boolean') tongueKept ??= { takes: value.takes, language: tongueOf(value.language) }
+    }).catch(() => {
+      tongueRead = null
+    }))
+  const noteTongue = (supported, language) => {
+    if (tongueKept && tongueKept.takes === supported && tongueKept.language === language) return
+    tongueKept = { takes: supported, language }
+    void host.call('storage.set', { key: TONGUE_KEPT, value: tongueKept }).catch(() => {})
+  }
+  // What the page shows of it, and so what a yes pressed on it goes with: what Deban says now, or,
+  // while it cannot be asked, what it last said. Nothing where there is no Deban or it was never heard.
+  const tongueShown = () => {
+    const now_ = answering && keyKept ? { takes: takes.has('meeting_language'), language: spokenIn } : deban === 'none' ? undefined : tongueKept
+    if (!now_) return {}
+    return now_.takes ? { meetingLanguage: now_.language } : { languageInDeban: true }
+  }
   // A choice made and not yet told to Deban is kept over what Deban says.
   const noteSaving = () => {
     if (deban !== 'own' || typeof savesAudio !== 'boolean') return
@@ -318,6 +354,8 @@ export function createSession(host, system = {}) {
     fault = faultIn(status)
     startProblem = status?.start_failed === true ? whyNot(status) : undefined
     microphone = microphoneIn(status?.microphone) ?? microphone
+    spokenIn = tongueOf(status?.meeting_language)
+    noteTongue(takes.has('meeting_language'), spokenIn)
     quittable = status?.quittable === true
     // Somebody opened Deban meanwhile: it stays.
     if (!quittable) quitting = false
@@ -661,11 +699,13 @@ export function createSession(host, system = {}) {
   // Which Deban there is, and the choice kept, without opening or saying anything.
   async function lookAround() {
     await readChoice()
+    await readTongue()
     if (BUSY.has(view.phase)) return
     const app = await find().catch(() => null)
     if (BUSY.has(view.phase)) return
     own = Boolean(app) && app.path === installer.path
     deban = !app ? 'none' : own ? 'own' : 'theirs'
+    appVersion = app?.version ?? appVersion
   }
   // What quitting now would cut short or lose.
   const holds = (status) => status.holding ?? (status.meeting ? 'recording' : null)
@@ -838,6 +878,17 @@ export function createSession(host, system = {}) {
       clearTimeout(hold.timer)
     }
     const agreed = answerIn === 'panel'
+    // What was on the page is what is recorded in. A yes from a page that showed no language, where
+    // Deban takes one, or showed one Deban can no longer take, starts nothing: the page now shows how
+    // it is, and the person presses again.
+    const takesTongue = takes.has('meeting_language')
+    if (takesTongue !== Boolean(picked)) {
+      forgetClick()
+      notStarted()
+      return set('idle', { note: !takesTongue ? 'languageElsewhere' : spokenIn ? 'checkLanguage' : 'pickLanguage' })
+    }
+    const tongue = picked
+    sentTongue = tongue
     // Before it is sent: once it is on its way nothing calls it back, and neither page can cancel.
     // With the consent in the request there is nothing to wait for the person to do.
     set(agreed ? 'checking' : 'waiting')
@@ -849,7 +900,7 @@ export function createSession(host, system = {}) {
     if (stale(mine)) return asking(earlier)
     let asked
     try {
-      asked = await call('POST', '/v1/meeting/start', { ...(agreed ? { consent: true } : {}), ...(own && takes.has('locale') ? { locale: forDeban() } : {}) })
+      asked = await call('POST', '/v1/meeting/start', { ...(agreed ? { consent: true } : {}), ...(own && takes.has('locale') ? { locale: forDeban() } : {}), ...(tongue ? { meeting_language: tongue } : {}) })
     } catch (error) {
       if (stale(mine)) return overtaken()
       if (!error.unsent && !refused(error)) return unanswered(mine)
@@ -871,6 +922,7 @@ export function createSession(host, system = {}) {
       return overtaken()
     }
     // Taken, so the earlier one is not recording.
+    if (tongue) spokenIn = tongue
     unsure = false
     unwarn('unsure')
     await asking({ request: asked.request })
@@ -928,11 +980,18 @@ export function createSession(host, system = {}) {
       }
       if (request.status === 'waiting' || request.status === 'starting') continue
       if (request.status === 'started') {
+        if (sentTongue) noteTongue(true, sentTongue)
         forgetClick()
         await asking(null)
         return watch(mine, request.meeting, true)
       }
       await answered()
+      // Deban could not write down the language picked, so it began nothing.
+      if (request.status === 'failed' && request.reason === 'not_saved' && takes.has('meeting_language')) {
+        forgetClick()
+        notStarted()
+        return set('idle', { note: 'languageNotSaved' })
+      }
       if (request.status === 'failed') throw new DebanError(request.reason || 'failed')
       if (request.status === 'cancelled') {
         forgetClick()
@@ -1165,6 +1224,7 @@ export function createSession(host, system = {}) {
       return
     }
     if (action === 'disconnect') return takingDown(disconnect)
+    if (action === 'update') return update()
     if (action === 'models') {
       // The loop that is waiting for Deban asks for it.
       if (view.phase === 'models' || view.phase === 'setup') wantModels = true
@@ -1447,6 +1507,70 @@ export function createSession(host, system = {}) {
     await begin(mine)
   }
 
+  // Whether the copy this plugin downloaded is older than the one this version downloads. The
+  // person's own app is never replaced.
+  const outdated = () => {
+    const offered = installer.offer()
+    return deban === 'own' && Boolean(offered) && Boolean(appVersion) && !newEnough(appVersion, offered.version)
+  }
+
+  /** Throws where the running downloaded copy may not be ended now: recording, unsaved, opened. */
+  async function mayEnd() {
+    if (!(await installer.running())) return false
+    const status = await ownStatus()
+    if (!status) throw new DebanError('noAnswer')
+    if (status.quittable !== true) throw new DebanError('app_open')
+    const holding = holds(status)
+    if (holding) throw new DebanError(holding === 'recording' ? 'running' : holding)
+    return true
+  }
+
+  /**
+   * The new recorder is fetched and checked while the old one stays as it is; only then, and only
+   * where nothing would be cut short, is the old one quit and replaced. Meetings and settings are
+   * not in the app and are not touched. Whatever fails, the old one is still there.
+   */
+  async function replace(mine) {
+    downloading = new AbortController()
+    set('downloading', { done: 0, total: installer.offer()?.bytes ?? 0 })
+    try {
+      await installer.download({
+        signal: downloading.signal,
+        progress: (done, total) => !stale(mine) && set('downloading', { done, total }),
+        before: async () => {
+          if (stale(mine)) throw new DebanError('aborted')
+          if (await mayEnd()) await quitOwn()
+        }
+      })
+    } catch (error) {
+      if (stale(mine)) return
+      lastStatus = error instanceof DebanError ? error.status : 0
+      return set('idle', { note: ['running', 'app_open', 'unsaved', 'noAnswer'].includes(error.code) ? 'updateBusy' : error.code === 'noSpace' ? 'updateNoSpace' : 'updateFailed' })
+    } finally {
+      await lookAtDownload()
+    }
+    if (stale(mine)) return
+    // Nothing known of the old one holds for the new.
+    call = null
+    takes = new Set()
+    spokenIn = ''
+    fallenSilent()
+    await begin(mine)
+  }
+
+  async function update() {
+    await lookAround()
+    if (BUSY.has(view.phase) || !outdated()) return
+    // Said before anything is fetched, where it could not be changed now anyway.
+    const barred = await mayEnd().then(() => false, () => true)
+    if (BUSY.has(view.phase)) return
+    if (barred) return set('idle', { note: 'updateBusy' })
+    wanted = false
+    forgetClick()
+    reopening = null
+    void guarded(replace)
+  }
+
   /** Starts a Deban that was let go of, with nothing on the page changed and nothing asked of it. */
   async function startBehind() {
     const app = await find()
@@ -1484,7 +1608,7 @@ export function createSession(host, system = {}) {
     },
 
     /** Starts, or with a meeting already there, shows it. The panel then asks for `state`. */
-    start({ language: used, fresh = false, consent = false, saves, load } = {}) {
+    start({ language: used, fresh = false, consent = false, saves, meetingLanguage, load } = {}) {
       here()
       // A press that is the first heard of a panel loaded again: the yes held from before is not used.
       if (load && !loads.has(load)) {
@@ -1499,7 +1623,7 @@ export function createSession(host, system = {}) {
         return { finished: Promise.resolve() }
       }
       if (BUSY.has(view.phase)) {
-        if (consent) join(load, saves)
+        if (consent) join(load, saves, tongueOf(meetingLanguage))
         return { finished: Promise.resolve() }
       }
       // Pressed on a page about a meeting that is there: back to that one, with nothing asked of
@@ -1518,6 +1642,7 @@ export function createSession(host, system = {}) {
       }
       reopening = null
       keeping = consent ? saves : undefined
+      picked = consent ? tongueOf(meetingLanguage) : ''
       wantModels = false
       quitting = false
       wanted = consent
@@ -1544,7 +1669,7 @@ export function createSession(host, system = {}) {
       // The page saying a yes was not used is in front of the person.
       if (seen === true) unwarn('unstarted')
       const start = rev === revision && Number.isInteger(from) && from >= 0 ? from : 0
-      return { ok: true, machine: machine(), ...view, ...(unstarted ? { unstarted } : {}), ...(unsure ? { unsure } : {}), ...(typeof savingShown() === 'boolean' ? { savesAudio: savingShown() } : {}), ...(deban ? { deban } : {}), ...(appName ? { appName } : {}), ...(leftover && view.phase === 'idle' ? { leftover } : {}), downloaded, page: downloadPage, own, connected: keyKept, answerIn, aiPending, ...(fault ? { fault } : {}), ...(microphone ? { microphone } : {}), ...(startProblem && view.phase === 'idle' ? startProblem : {}), quit: quittable && ours, quitting, rev: revision, from: start, lines: lines.slice(start, start + PANEL_LINES) }
+      return { ok: true, machine: machine(), ...view, ...(unstarted ? { unstarted } : {}), ...(unsure ? { unsure } : {}), ...(typeof savingShown() === 'boolean' ? { savesAudio: savingShown() } : {}), ...(deban ? { deban } : {}), ...tongueShown(), ...(START_PAGE.has(view.phase) && outdated() ? { update: { bytes: installer.offer().bytes } } : {}), ...(appName ? { appName } : {}), ...(leftover && view.phase === 'idle' ? { leftover } : {}), downloaded, page: downloadPage, own, connected: keyKept, answerIn, aiPending, ...(fault ? { fault } : {}), ...(microphone ? { microphone } : {}), ...(startProblem && view.phase === 'idle' ? startProblem : {}), quit: quittable && ours, quitting, rev: revision, from: start, lines: lines.slice(start, start + PANEL_LINES) }
     },
 
     act,

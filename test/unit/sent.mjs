@@ -5,6 +5,8 @@ import assert from 'node:assert/strict'
 export const SENT = {
   state: ['ok', 'phase', 'rev', 'from', 'lines', 'leftover', 'downloaded', 'page', 'own', 'connected', 'answerIn', 'aiPending', 'fault', 'microphone', 'quit', 'quitting', 'machine', 'appName',
     // Of one phase or another.
+    // The language of meetings, where Deban takes one from here or has its own window for it; a newer recorder to fetch.
+    'meetingLanguage', 'languageInDeban', 'update',
     'meeting', 'offer', 'least', 'version', 'why', 'code', 'bytes', 'problem', 'needBytes', 'note', 'done', 'total', 'setup', 'held', 'unstarted', 'unsure', 'quiet', 'savesAudio', 'deban',
     // Added to the answer of a click that was not carried out, or needs a yes first.
     'actionFailed', 'confirm'],

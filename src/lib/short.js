@@ -10,7 +10,7 @@ const KINDS = {
   sh_b_lid: ['mic', 'new_lid'],
   sh_b_after: ['mic', 'live_missing_microphone live_why_no_microphone'],
   sh_b_nothing: ['mic', 'sound_computer_denied_alone sound_computer_denied_alone_theirs sound_computer_waiting_alone sound_computer_lost_alone'],
-  sh_c_start: ['disk', 'live_fail_disk_full live_note_soundDisk live_fail_notSaved live_saves_notSaved'],
+  sh_c_start: ['disk', 'live_fail_disk_full live_note_soundDisk live_fail_notSaved live_saves_notSaved live_note_languageNotSaved'],
   sh_c_need: ['disk', 'live_fail_noSpace'],
   sh_c_stopped: ['disk', 'live_rec_stopped live_unrecorded fault_room'],
   sh_c_lines: ['disk', 'live_unsaved_lines fault_lines'],
@@ -39,6 +39,9 @@ const KINDS = {
   sh_h_running: ['warn', 'live_fail_running'],
   sh_i_still: ['question', 'fault_still'],
   sh_h_other: ['warn', 'live_fail_other live_act_failed live_fail_disconnect new_restartAppOpen'],
+  sh_f_language: ['warn', 'live_note_pickLanguage'],
+  sh_f_check: ['warn', 'live_note_checkLanguage live_note_languageElsewhere'],
+  sh_i_update: ['download', 'live_note_updateBusy live_note_updateFailed live_note_updateNoSpace'],
   // A question the system is asking is waited for.
   s_waitingAllow: ['info', 'sound_computer_waiting']
 }

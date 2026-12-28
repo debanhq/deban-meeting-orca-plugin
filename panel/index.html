@@ -467,6 +467,21 @@ details.script .cap { margin-top: 10px; padding: 0; }
 .progress-row .progress { flex: 1; }
 .sources { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--text2); text-align: center; }
 
+/* The meeting's language: a globe and one button for each. */
+.tongues { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tongues .globe { flex: none; display: flex; color: var(--text2); }
+.panel .tongues .btn { flex: 1 1 0; min-width: max-content; padding-inline: 6px; white-space: nowrap; }
+.panel .tongues .btn[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tongue-tag .globe { display: flex; }
+.tongue-tag { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text2); white-space: nowrap; }
+@container panel (max-width: 269px) {
+  .panel #language-card { padding: 8px; }
+  .tongues { gap: 4px; }
+  .panel .tongues .btn { padding-inline: 4px; }
+  .tongue-tag .globe { display: none; }
+  .bar:has(.tongue-tag) > .mark { display: none; }
+}
+
 /* A switch: a box drawn as one, and the button that asks for a permission. */
 .switch { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
 .switch > span { flex: 1; }
@@ -498,6 +513,7 @@ details.script .cap { margin-top: 10px; padding: 0; }
 <main id="app"><p>This panel needs the Orca desktop app.</p></main>
 <!-- Every icon the panel draws. A copy is taken of one; nothing is read from text. -->
 <template id="icons">
+<svg data-icon="globe" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.3 3.5 5.200 3.5 8.500s-1.200 6.200-3.500 8.500c-2.300-2.300-3.500-5.200-3.500-8.500s1.200-6.200 3.500-8.500z"/></svg>
 <svg data-icon="download" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11.5M7 11l5 4.5 5-4.5"/><path d="M4.5 16v3.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V16"/></svg>
 <svg data-icon="check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
 <svg data-icon="more" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
@@ -655,7 +671,7 @@ const KINDS = {
   sh_b_lid: ['mic', 'new_lid'],
   sh_b_after: ['mic', 'live_missing_microphone live_why_no_microphone'],
   sh_b_nothing: ['mic', 'sound_computer_denied_alone sound_computer_denied_alone_theirs sound_computer_waiting_alone sound_computer_lost_alone'],
-  sh_c_start: ['disk', 'live_fail_disk_full live_note_soundDisk live_fail_notSaved live_saves_notSaved'],
+  sh_c_start: ['disk', 'live_fail_disk_full live_note_soundDisk live_fail_notSaved live_saves_notSaved live_note_languageNotSaved'],
   sh_c_need: ['disk', 'live_fail_noSpace'],
   sh_c_stopped: ['disk', 'live_rec_stopped live_unrecorded fault_room'],
   sh_c_lines: ['disk', 'live_unsaved_lines fault_lines'],
@@ -684,6 +700,9 @@ const KINDS = {
   sh_h_running: ['warn', 'live_fail_running'],
   sh_i_still: ['question', 'fault_still'],
   sh_h_other: ['warn', 'live_fail_other live_act_failed live_fail_disconnect new_restartAppOpen'],
+  sh_f_language: ['warn', 'live_note_pickLanguage'],
+  sh_f_check: ['warn', 'live_note_checkLanguage live_note_languageElsewhere'],
+  sh_i_update: ['download', 'live_note_updateBusy live_note_updateFailed live_note_updateNoSpace'],
   // A question the system is asking is waited for.
   s_waitingAllow: ['info', 'sound_computer_waiting']
 }
@@ -789,6 +808,19 @@ const RECORD_STRINGS = {
     live_note_soundFailed: `${APP.en} couldn’t be told whether to save the sound, so recording was not started.`,
     live_note_soundDisk: `${APP.en} can’t write to disk, so the setting for saving the sound wasn’t changed and recording was not started.`,
     live_note_soundChanged: `The setting for saving the sound was changed in ${APP.en}, so recording was not started. Check whether the switch is now on or off, then press start again.`,
+    start_language: 'Meeting language',
+    lang_ja: 'Japanese',
+    lang_zh: 'Chinese',
+    lang_en: 'English',
+    start_languageInDeban: `Change the language in ${APP.en}`,
+    rec_update: (size) => `Update the recorder · ${size} MB`,
+    live_note_pickLanguage: 'Pick the meeting language first.',
+    live_note_checkLanguage: 'Recording hasn’t started. Check the meeting language, then press start again.',
+    live_note_languageElsewhere: `Recording hasn’t started. ${APP.en} can’t take the meeting language from here. Set it in ${APP.en}, then press start again.`,
+    live_note_languageNotSaved: `${APP.en} couldn’t save the meeting language, so recording was not started.`,
+    live_note_updateBusy: 'The recorder was in use, so it wasn’t replaced. The old one still works.',
+    live_note_updateFailed: 'The recorder wasn’t replaced. The old one still works.',
+    live_note_updateNoSpace: 'There isn’t enough disk space to update. The old recorder still works.',
     live_note_soundUnknown: `Recording was not started. This version of ${APP.en} doesn’t let the panel decide whether the sound is saved, so what you chose in the panel was not applied. If you press start again, the setting in ${APP.en} is used. Check it there first.`,
     live_noAudio: 'The sound file for this meeting can’t be found.',
     live_saves_notSaved: 'The setting couldn’t be changed: it could not be written to disk.',
@@ -914,6 +946,9 @@ const RECORD_STRINGS = {
     sh_e_disc: "Disconnected, still recording",
     sh_f_start: "Recording didn’t start",
     sh_f_busy: "Couldn’t start; may still be recording",
+    sh_f_check: "Check the language, then start",
+    sh_f_language: "Pick a language first",
+    sh_i_update: "Not updated; the old one works",
     sh_f_switch: "Didn’t start, check Save sound",
     sh_h_running: "Recording. End it first",
     sh_endFirst: "End the meeting first",
@@ -1059,6 +1094,19 @@ const RECORD_STRINGS = {
     live_note_soundFailed: `没能把“是否保存声音”告诉 ${APP.zh}，所以没有开始录音。`,
     live_note_soundDisk: `${APP.zh} 写不进磁盘，保存声音的设置没改成，所以没有开始录音。`,
     live_note_soundChanged: `保存声音的设置在 ${APP.zh} 里改过了，所以没有开始录音。请先看清现在的开关是开还是关，再点开始。`,
+    start_language: '会议语言',
+    lang_ja: '日语',
+    lang_zh: '中文',
+    lang_en: '英语',
+    start_languageInDeban: `会议语言在 ${APP.zh} 里改`,
+    rec_update: (size) => `更新录音程序 · ${size} MB`,
+    live_note_pickLanguage: '请先选会议语言。',
+    live_note_checkLanguage: '还没开始录音。看一下会议语言，再点开始。',
+    live_note_languageElsewhere: `还没开始录音。这里改不了 ${APP.zh} 的会议语言，请到 ${APP.zh} 里选好，再点开始。`,
+    live_note_languageNotSaved: `${APP.zh} 存不下会议语言，所以没有开始录音。`,
+    live_note_updateBusy: '录音程序正在用，这次没换。旧的照常能用。',
+    live_note_updateFailed: '这次没换成。旧的录音程序照常能用。',
+    live_note_updateNoSpace: '磁盘空间不够，没换。旧的录音程序照常能用。',
     live_note_soundUnknown: `没有开始录音。这个版本的 ${APP.zh} 不能从面板决定是否保存声音，刚才在面板上选的没有生效。再点开始，会按 ${APP.zh} 里的设置，请先到那里看一下。`,
     live_noAudio: '找不到这场会议的声音文件。',
     live_saves_notSaved: '没能改这项设置：写不进磁盘。',
@@ -1184,6 +1232,9 @@ const RECORD_STRINGS = {
     sh_e_disc: "已断开，会议还在录",
     sh_f_start: "没开始录音",
     sh_f_busy: "这次没开成，可能还在录",
+    sh_f_check: "看看语言，再开始",
+    sh_f_language: "先选会议语言",
+    sh_i_update: "没换成，旧的能用",
     sh_f_switch: "没开始录，看看开关",
     sh_h_running: "正在录，先结束会议",
     sh_endFirst: "先结束会议",
@@ -1329,6 +1380,19 @@ const RECORD_STRINGS = {
     live_note_soundFailed: `音声を保存するかどうかを ${APP.ja} に伝えられなかったため、録音を開始していません。`,
     live_note_soundDisk: `${APP.ja} がディスクに書き込めず、音声保存の設定を変更できなかったため、録音を開始していません。`,
     live_note_soundChanged: `音声保存の設定が ${APP.ja} で変更されたため、録音を開始していません。スイッチが今オンかオフかを確認してから、もう一度開始を押してください。`,
+    start_language: '会議の言語',
+    lang_ja: '日本語',
+    lang_zh: '中国語',
+    lang_en: '英語',
+    start_languageInDeban: `言語は ${APP.ja} で変更`,
+    rec_update: (size) => `録音プログラムを更新 · ${size} MB`,
+    live_note_pickLanguage: '先に会議の言語を選んでください。',
+    live_note_checkLanguage: '録音はまだ始まっていません。会議の言語を確認して、もう一度開始を押してください。',
+    live_note_languageElsewhere: `録音はまだ始まっていません。ここからは ${APP.ja} の会議の言語を変えられません。${APP.ja} で選んでから、もう一度開始を押してください。`,
+    live_note_languageNotSaved: `${APP.ja} が会議の言語を保存できなかったため、録音を開始していません。`,
+    live_note_updateBusy: '録音プログラムを使用中のため、入れ替えていません。今のものはそのまま使えます。',
+    live_note_updateFailed: '入れ替えできませんでした。今の録音プログラムはそのまま使えます。',
+    live_note_updateNoSpace: 'ディスクの空き容量が足りないため、入れ替えていません。今の録音プログラムはそのまま使えます。',
     live_note_soundUnknown: `録音を開始していません。このバージョンの ${APP.ja} では、音声を保存するかどうかをパネルから決められないため、パネルでの選択は反映されていません。もう一度開始を押すと、${APP.ja} の設定に従います。先にそちらで確認してください。`,
     live_noAudio: 'この会議の音声ファイルが見つかりません。',
     live_saves_notSaved: '設定を変更できませんでした。ディスクに書き込めません。',
@@ -1454,6 +1518,9 @@ const RECORD_STRINGS = {
     sh_e_disc: "接続を解除、録音は継続中",
     sh_f_start: "録音は始まっていません",
     sh_f_busy: "開始できず、録音中かも",
+    sh_f_check: "言語を確認して開始",
+    sh_f_language: "先に言語を選択",
+    sh_i_update: "更新できず、今のまま使えます",
     sh_f_switch: "録音は未開始、保存設定を確認",
     sh_h_running: "録音中。先に会議を終了",
     sh_endFirst: "先に会議を終了",
@@ -1605,6 +1672,19 @@ const HANT = {
   live_note_soundFailed: `沒能把「是否儲存聲音」告訴 ${APP['zh-Hant']}，所以沒有開始錄音。`,
   live_note_soundDisk: `${APP['zh-Hant']} 寫不進磁碟，儲存聲音的設定沒改成，所以沒有開始錄音。`,
   live_note_soundChanged: `儲存聲音的設定在 ${APP['zh-Hant']} 裡改過了，所以沒有開始錄音。請先看清楚現在的開關是開還是關，再按開始。`,
+  start_language: '會議語言',
+  lang_ja: '日語',
+  lang_zh: '中文',
+  lang_en: '英語',
+  start_languageInDeban: `會議語言在 ${APP['zh-Hant']} 裡改`,
+  rec_update: (size) => `更新錄音程式 · ${size} MB`,
+  live_note_pickLanguage: '請先選會議語言。',
+  live_note_checkLanguage: '還沒開始錄音。看一下會議語言，再按開始。',
+  live_note_languageElsewhere: `還沒開始錄音。這裡改不了 ${APP['zh-Hant']} 的會議語言，請到 ${APP['zh-Hant']} 裡選好，再按開始。`,
+  live_note_languageNotSaved: `${APP['zh-Hant']} 存不下會議語言，所以沒有開始錄音。`,
+  live_note_updateBusy: '錄音程式正在使用，這次沒換。舊的照常能用。',
+  live_note_updateFailed: '這次沒換成。舊的錄音程式照常能用。',
+  live_note_updateNoSpace: '磁碟空間不夠，沒換。舊的錄音程式照常能用。',
   live_note_soundUnknown: `沒有開始錄音。這個版本的 ${APP['zh-Hant']} 不能從面板決定是否儲存聲音，剛才在面板上選的沒有生效。再按開始，會依照 ${APP['zh-Hant']} 裡的設定，請先到那裡看一下。`,
   live_noAudio: '找不到這場會議的聲音檔案。',
   live_saves_notSaved: '沒能改這項設定：寫不進磁碟。',
@@ -1735,6 +1815,9 @@ const HANT = {
   sh_e_disc: "已中斷，會議還在錄",
   sh_f_start: "沒開始錄音",
   sh_f_busy: "這次沒開成，可能還在錄",
+  sh_f_check: "看看語言，再開始",
+  sh_f_language: "先選會議語言",
+  sh_i_update: "沒換成，舊的能用",
   sh_f_switch: "沒開始錄，看看開關",
   sh_h_running: "正在錄，先結束會議",
   sh_endFirst: "先結束會議",
@@ -2181,6 +2264,8 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
   // What clearing would take away, while the person is being asked.
   let confirming = null
   let deleting = false
+  // The meeting language pressed on the start page and not yet used to begin one; '' for none.
+  let tongue = ''
   // “Connect and list” was pressed on the home page: connecting, with nothing that records.
   let linking = false
   let alsoModels = false
@@ -2264,7 +2349,7 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
   const signature = () =>
     JSON.stringify([shown.phase, shown.code, shown.why, shown.note, shown.version, shown.actionFailed,
       shown.meeting?.state, shown.meeting?.complete, shown.meeting?.reason, shown.meeting?.inDeban, shown.meeting?.title,
-      shown.meeting?.missing, shown.meeting?.pauses?.length, shown.meeting?.hasAudio, shown.savesAudio, shown.deban, linking, shown.meeting?.recordingFailed, shown.meeting?.recordingInCopy, shown.meeting?.recordingCopyPartial, shown.meeting?.recordingSaved, shown.meeting?.recordingStoppedAt, shown.meeting?.linesUnsaved, shown.meeting?.computerSilent, shown.downloaded,
+      shown.meeting?.missing, shown.meeting?.pauses?.length, shown.meeting?.hasAudio, shown.savesAudio, shown.meetingLanguage, shown.languageInDeban, shown.update?.bytes, tongue, shown.deban, linking, shown.meeting?.recordingFailed, shown.meeting?.recordingInCopy, shown.meeting?.recordingCopyPartial, shown.meeting?.recordingSaved, shown.meeting?.recordingStoppedAt, shown.meeting?.linesUnsaved, shown.meeting?.computerSilent, shown.downloaded,
       shown.meeting?.recordingHeld, shown.meeting?.recordingFromCopy, shown.appName, shown.setup && [shown.setup.ready, shown.setup.permissions, shown.setup.models?.state, shown.setup.models?.reason, Math.floor((shown.setup.models?.done ?? 0) / 1e6)], shown.problem, shown.needBytes, shown.own, shown.answerIn, shown.leftover?.id, shown.held, shown.unstarted, shown.unsure, shown.quiet,
       shown.connected, shown.fault, shown.microphone, micWaiting(), shown.code === 'noAnswer', refusal, confirming, deleting, dismissed, parting, restarting, beginning, ending, details, copiedKey, sources, Math.floor((shown.done ?? 0) / 1e6), count > 0, soundSignature()])
   function redraw() {
@@ -2303,6 +2388,8 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
     const moved = answer.phase !== shown.phase
     if (ending && (answer.actionFailed || answer.phase !== 'meeting' || answer.meeting?.id !== ending)) ending = ''
     shown = answer
+    // Begun with it, Deban remembers it: what it says is shown from here.
+    if (answer.phase === 'meeting') tongue = ''
     // Begun or ended: the sound is asked about at once, not at the slow pace of the page before.
     if (moved) skip = 0
     const seconds = answer.meeting?.seconds
@@ -2492,11 +2579,12 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
   const agreed = (event) => {
     if (event?.detail > 1 || Date.now() - pressable < settle) return
     // With the yes goes what this page says of the sound: Deban is made to do that, or nothing begins.
-    begin({ fresh: true, consent: true, ...(typeof shown.savesAudio === 'boolean' ? { saves: shown.savesAudio } : {}) })
+    begin({ fresh: true, consent: true, ...(typeof shown.savesAudio === 'boolean' ? { saves: shown.savesAudio } : {}), ...(chosenTongue() ? { meetingLanguage: chosenTongue() } : {}) })
   }
   const consent = (busy) => {
     const made = button('live-consent', t('consent_start'), agreed, 'primary')
-    made.disabled = busy
+    // Deban remembers no language and could not tell one: it is picked before anything is agreed to.
+    made.disabled = busy || (typeof shown.meetingLanguage === 'string' && !chosenTongue())
     return made
   }
   // Elsewhere "try again" goes back to what was being looked at: without the consent above, no new
@@ -2541,6 +2629,44 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
     return h('section', { class: 'card pad', id: 'saves-card' }, h('label', { class: 'switch' }, icon('wave', 18), h('span', {}, t('live_saves')), box))
   }
 
+  // The language of the next meeting. Pressed here it is only held: Deban is told, and remembers it,
+  // when a meeting is begun.
+  const TONGUES = ['ja', 'zh', 'en']
+  // With no buttons on the page nothing goes with a yes, whatever was pressed while they were there.
+  const chosenTongue = () => (typeof shown.meetingLanguage !== 'string' ? '' : tongue || (TONGUES.includes(shown.meetingLanguage) ? shown.meetingLanguage : ''))
+  function languageCard(busy) {
+    // A Deban from before takes none from here: it is changed in its own window.
+    if (shown.languageInDeban) {
+      return shown.update ? null : h('div', { class: 'links' }, button('start-language-app', [icon('globe', 14), t('start_languageInDeban')], () => ask('record.act', { action: 'show' }), 'link'))
+    }
+    if (typeof shown.meetingLanguage !== 'string') return null
+    const choice = (code) => {
+      const made = h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn',
+          id: `tongue-${code}`,
+          'aria-pressed': String(chosenTongue() === code),
+          onclick: () => {
+            tongue = code
+            redraw()
+            globalThis.document?.getElementById(`tongue-${code}`)?.focus()
+          }
+        },
+        t(`lang_${code}`)
+      )
+      made.disabled = busy
+      return made
+    }
+    return h('section', { class: 'card pad', id: 'language-card' }, h('div', { class: 'tongues', role: 'group', 'aria-labelledby': 'language-name' }, globe(18, 'language-name'), ...TONGUES.map(choice)))
+  }
+  // The globe is what says, without a word, that these are languages: a screen reader is told its name.
+  const globe = (size, id) => h('span', { class: 'globe', ...(id ? { id } : {}), role: 'img', 'aria-label': t('start_language') }, icon('globe', size))
+  // Only for the copy the plugin downloaded, where this version downloads a newer one.
+  const updateCard = () =>
+    shown.update ? h('section', { class: 'card pad', id: 'update-card' }, button('start-update', [icon('download', 16), t('rec_update', Math.round(shown.update.bytes / 1e6))], () => ask('record.act', { action: 'update' }))) : null
+
   // ---- The first use ---------------------------------------------------------
 
   const inCard = (...children) => h('section', { class: 'card pad' }, ...children)
@@ -2548,7 +2674,7 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
   const backWords = () => t('backToList').replace(/^‹\s*/, '')
   // With nothing to record with and nothing recorded, there is no page before this one.
   const nowhere = () => ['noApp', 'downloading'].includes(shown.phase) && shown.deban === 'none' && !before.meetings.length
-  const head = (heading = PANEL_NAME) => topBar(h, icon, { back: nowhere() ? null : leave, backLabel: backWords(), heading })
+  const head = (heading = PANEL_NAME, pill = null) => topBar(h, icon, { back: nowhere() ? null : leave, backLabel: backWords(), heading, pill })
   const firstUse = (children, foot) => [head(), h('div', { class: 'scroll' }, doubtNote(), ...children), foot ? h('footer', { class: 'foot' }, ...foot) : null]
   const megabytes = (bytes) => Math.round(bytes / 1e6)
   const act = (id, action, label, kind) => button(id, label, () => ask('record.act', { action }), kind)
@@ -2680,7 +2806,9 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
         unstartedNote(),
         busy ? null : [failedNote(), idleNote(), leftoverCard(), refused(), faultNote(), micNote(), soundNotice()],
         h('h2', { class: 'lead consent' }, t('app_consentTitle')),
+        languageCard(Boolean(busy)),
         savesCard(Boolean(busy)),
+        busy ? null : updateCard(),
         busy ? wait(busy) : null
       ),
       h('footer', { class: 'foot' }, cancelling ? cancel() : null, consent(Boolean(busy)))
@@ -2763,7 +2891,7 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
   }
   // A yes that was given and not used: nothing records. Said where there is a start to press.
   // Not after a sentence that already says recording did not start, and what to do.
-  const SAYS_NOT_STARTED = ['soundChanged', 'soundUnknown']
+  const SAYS_NOT_STARTED = ['soundChanged', 'soundUnknown', 'pickLanguage', 'checkLanguage', 'languageElsewhere', 'languageNotSaved']
   const unstartedNote = () => (shown.unstarted && !shown.unsure && !SAYS_NOT_STARTED.includes(shown.note) ? say('live_unstarted', { id: 'live-unstarted' }) : null)
 
   // What the meeting's record lacks, said while it is going on and afterwards.
@@ -3256,8 +3384,10 @@ function createRecord({ h, t, language, render, leave, address, icon = () => nul
       const [shape, state_] = quiet ? ['offline', t('sh_e_maybe')]
         : paused ? ['pause', t('live_paused')]
           : off ? ['stop', t(kindOf(off[0]).short)] : ['', t('live_recording')]
+      const spoken = TONGUES.includes(shown.meetingLanguage) ? t(`lang_${shown.meetingLanguage}`) : ''
+      const tag = spoken ? h('span', { class: 'tongue-tag', id: 'live-language', title: t('start_language') }, globe(14), spoken) : null
       return [
-        head(),
+        head(PANEL_NAME, tag),
         h(
           'div',
           { class: 'live' },

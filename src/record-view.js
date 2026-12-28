@@ -78,6 +78,8 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
   // What clearing would take away, while the person is being asked.
   let confirming = null
   let deleting = false
+  // The meeting language pressed on the start page and not yet used to begin one; '' for none.
+  let tongue = ''
   // “Connect and list” was pressed on the home page: connecting, with nothing that records.
   let linking = false
   let alsoModels = false
@@ -161,7 +163,7 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
   const signature = () =>
     JSON.stringify([shown.phase, shown.code, shown.why, shown.note, shown.version, shown.actionFailed,
       shown.meeting?.state, shown.meeting?.complete, shown.meeting?.reason, shown.meeting?.inDeban, shown.meeting?.title,
-      shown.meeting?.missing, shown.meeting?.pauses?.length, shown.meeting?.hasAudio, shown.savesAudio, shown.deban, linking, shown.meeting?.recordingFailed, shown.meeting?.recordingInCopy, shown.meeting?.recordingCopyPartial, shown.meeting?.recordingSaved, shown.meeting?.recordingStoppedAt, shown.meeting?.linesUnsaved, shown.meeting?.computerSilent, shown.downloaded,
+      shown.meeting?.missing, shown.meeting?.pauses?.length, shown.meeting?.hasAudio, shown.savesAudio, shown.meetingLanguage, shown.languageInDeban, shown.update?.bytes, tongue, shown.deban, linking, shown.meeting?.recordingFailed, shown.meeting?.recordingInCopy, shown.meeting?.recordingCopyPartial, shown.meeting?.recordingSaved, shown.meeting?.recordingStoppedAt, shown.meeting?.linesUnsaved, shown.meeting?.computerSilent, shown.downloaded,
       shown.meeting?.recordingHeld, shown.meeting?.recordingFromCopy, shown.appName, shown.setup && [shown.setup.ready, shown.setup.permissions, shown.setup.models?.state, shown.setup.models?.reason, Math.floor((shown.setup.models?.done ?? 0) / 1e6)], shown.problem, shown.needBytes, shown.own, shown.answerIn, shown.leftover?.id, shown.held, shown.unstarted, shown.unsure, shown.quiet,
       shown.connected, shown.fault, shown.microphone, micWaiting(), shown.code === 'noAnswer', refusal, confirming, deleting, dismissed, parting, restarting, beginning, ending, details, copiedKey, sources, Math.floor((shown.done ?? 0) / 1e6), count > 0, soundSignature()])
   function redraw() {
@@ -200,6 +202,8 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
     const moved = answer.phase !== shown.phase
     if (ending && (answer.actionFailed || answer.phase !== 'meeting' || answer.meeting?.id !== ending)) ending = ''
     shown = answer
+    // Begun with it, Deban remembers it: what it says is shown from here.
+    if (answer.phase === 'meeting') tongue = ''
     // Begun or ended: the sound is asked about at once, not at the slow pace of the page before.
     if (moved) skip = 0
     const seconds = answer.meeting?.seconds
@@ -389,11 +393,12 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
   const agreed = (event) => {
     if (event?.detail > 1 || Date.now() - pressable < settle) return
     // With the yes goes what this page says of the sound: Deban is made to do that, or nothing begins.
-    begin({ fresh: true, consent: true, ...(typeof shown.savesAudio === 'boolean' ? { saves: shown.savesAudio } : {}) })
+    begin({ fresh: true, consent: true, ...(typeof shown.savesAudio === 'boolean' ? { saves: shown.savesAudio } : {}), ...(chosenTongue() ? { meetingLanguage: chosenTongue() } : {}) })
   }
   const consent = (busy) => {
     const made = button('live-consent', t('consent_start'), agreed, 'primary')
-    made.disabled = busy
+    // Deban remembers no language and could not tell one: it is picked before anything is agreed to.
+    made.disabled = busy || (typeof shown.meetingLanguage === 'string' && !chosenTongue())
     return made
   }
   // Elsewhere "try again" goes back to what was being looked at: without the consent above, no new
@@ -438,6 +443,44 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
     return h('section', { class: 'card pad', id: 'saves-card' }, h('label', { class: 'switch' }, icon('wave', 18), h('span', {}, t('live_saves')), box))
   }
 
+  // The language of the next meeting. Pressed here it is only held: Deban is told, and remembers it,
+  // when a meeting is begun.
+  const TONGUES = ['ja', 'zh', 'en']
+  // With no buttons on the page nothing goes with a yes, whatever was pressed while they were there.
+  const chosenTongue = () => (typeof shown.meetingLanguage !== 'string' ? '' : tongue || (TONGUES.includes(shown.meetingLanguage) ? shown.meetingLanguage : ''))
+  function languageCard(busy) {
+    // A Deban from before takes none from here: it is changed in its own window.
+    if (shown.languageInDeban) {
+      return shown.update ? null : h('div', { class: 'links' }, button('start-language-app', [icon('globe', 14), t('start_languageInDeban')], () => ask('record.act', { action: 'show' }), 'link'))
+    }
+    if (typeof shown.meetingLanguage !== 'string') return null
+    const choice = (code) => {
+      const made = h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn',
+          id: `tongue-${code}`,
+          'aria-pressed': String(chosenTongue() === code),
+          onclick: () => {
+            tongue = code
+            redraw()
+            globalThis.document?.getElementById(`tongue-${code}`)?.focus()
+          }
+        },
+        t(`lang_${code}`)
+      )
+      made.disabled = busy
+      return made
+    }
+    return h('section', { class: 'card pad', id: 'language-card' }, h('div', { class: 'tongues', role: 'group', 'aria-labelledby': 'language-name' }, globe(18, 'language-name'), ...TONGUES.map(choice)))
+  }
+  // The globe is what says, without a word, that these are languages: a screen reader is told its name.
+  const globe = (size, id) => h('span', { class: 'globe', ...(id ? { id } : {}), role: 'img', 'aria-label': t('start_language') }, icon('globe', size))
+  // Only for the copy the plugin downloaded, where this version downloads a newer one.
+  const updateCard = () =>
+    shown.update ? h('section', { class: 'card pad', id: 'update-card' }, button('start-update', [icon('download', 16), t('rec_update', Math.round(shown.update.bytes / 1e6))], () => ask('record.act', { action: 'update' }))) : null
+
   // ---- The first use ---------------------------------------------------------
 
   const inCard = (...children) => h('section', { class: 'card pad' }, ...children)
@@ -445,7 +488,7 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
   const backWords = () => t('backToList').replace(/^‹\s*/, '')
   // With nothing to record with and nothing recorded, there is no page before this one.
   const nowhere = () => ['noApp', 'downloading'].includes(shown.phase) && shown.deban === 'none' && !before.meetings.length
-  const head = (heading = PANEL_NAME) => topBar(h, icon, { back: nowhere() ? null : leave, backLabel: backWords(), heading })
+  const head = (heading = PANEL_NAME, pill = null) => topBar(h, icon, { back: nowhere() ? null : leave, backLabel: backWords(), heading, pill })
   const firstUse = (children, foot) => [head(), h('div', { class: 'scroll' }, doubtNote(), ...children), foot ? h('footer', { class: 'foot' }, ...foot) : null]
   const megabytes = (bytes) => Math.round(bytes / 1e6)
   const act = (id, action, label, kind) => button(id, label, () => ask('record.act', { action }), kind)
@@ -577,7 +620,9 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
         unstartedNote(),
         busy ? null : [failedNote(), idleNote(), leftoverCard(), refused(), faultNote(), micNote(), soundNotice()],
         h('h2', { class: 'lead consent' }, t('app_consentTitle')),
+        languageCard(Boolean(busy)),
         savesCard(Boolean(busy)),
+        busy ? null : updateCard(),
         busy ? wait(busy) : null
       ),
       h('footer', { class: 'foot' }, cancelling ? cancel() : null, consent(Boolean(busy)))
@@ -660,7 +705,7 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
   }
   // A yes that was given and not used: nothing records. Said where there is a start to press.
   // Not after a sentence that already says recording did not start, and what to do.
-  const SAYS_NOT_STARTED = ['soundChanged', 'soundUnknown']
+  const SAYS_NOT_STARTED = ['soundChanged', 'soundUnknown', 'pickLanguage', 'checkLanguage', 'languageElsewhere', 'languageNotSaved']
   const unstartedNote = () => (shown.unstarted && !shown.unsure && !SAYS_NOT_STARTED.includes(shown.note) ? say('live_unstarted', { id: 'live-unstarted' }) : null)
 
   // What the meeting's record lacks, said while it is going on and afterwards.
@@ -1153,8 +1198,10 @@ export function createRecord({ h, t, language, render, leave, address, icon = ()
       const [shape, state_] = quiet ? ['offline', t('sh_e_maybe')]
         : paused ? ['pause', t('live_paused')]
           : off ? ['stop', t(kindOf(off[0]).short)] : ['', t('live_recording')]
+      const spoken = TONGUES.includes(shown.meetingLanguage) ? t(`lang_${shown.meetingLanguage}`) : ''
+      const tag = spoken ? h('span', { class: 'tongue-tag', id: 'live-language', title: t('start_language') }, globe(14), spoken) : null
       return [
-        head(),
+        head(PANEL_NAME, tag),
         h(
           'div',
           { class: 'live' },

@@ -117,7 +117,9 @@ export async function startFakeDeban({ pairFolder, port = 0 } = {}) {
         ...(state.fault ? { fault: state.fault } : {}),
         // Left out, as by a Deban from before them, unless the test says.
         ...(state.features ? { features: state.features, ai_pending: state.aiPending === true } : {}),
-        ...(state.features?.includes('saved_audio') ? { saves_audio: state.savesAudio === true } : {})
+        ...(state.features?.includes('saved_audio') ? { saves_audio: state.savesAudio === true } : {}),
+        // As Deban 1.0.6: empty only where nobody picked one and the system's is none of the three.
+        ...(state.features?.includes('meeting_language') ? { meeting_language: state.meetingLanguage ?? '' } : {})
       }
     }
     if (method === 'POST' && path === '/v1/models/download') {
@@ -179,19 +181,25 @@ export async function startFakeDeban({ pairFolder, port = 0 } = {}) {
     }
     if (method === 'POST' && path === '/v1/meeting/start') {
       // A Deban from before refuses any field.
-      const { consent, locale, ...others } = JSON.parse(body || '{}')
+      const { consent, locale, meeting_language, ...others } = JSON.parse(body || '{}')
       if (Object.keys(others).length) throw refuse(400, 'fields')
       if (consent !== undefined && !(state.features?.includes('consent') && consent === true)) throw refuse(400, 'fields')
       if (locale !== undefined && !state.features?.includes('locale')) throw refuse(400, 'fields')
+      if (meeting_language !== undefined && !(state.features?.includes('meeting_language') && ['ja', 'zh', 'en'].includes(meeting_language))) throw refuse(400, 'fields')
       state.startLocale = locale ?? null
+      state.startLanguage = meeting_language ?? null
       if (state.stopped) throw refuse(403, 'turned_off')
       if (!state.ready) throw refuse(409, 'not_ready')
       if (fake.busy || state.current) throw refuse(409, 'not_now')
+      // Deban remembers the language of a meeting it begins.
+      if (meeting_language !== undefined && !state.languageUnsaved) state.meetingLanguage = meeting_language
       const request = { id: hex(), connection, status: 'waiting' }
       starts.set(request.id, request)
       state.asked = request
       state.agreed = consent === true
-      if (state.agreed) fake.confirm()
+      // Not written down, the request fails and nothing is begun; the answer to the POST is still 200.
+      if (meeting_language !== undefined && state.languageUnsaved) Object.assign(request, { status: 'failed', reason: 'not_saved' })
+      else if (state.agreed) fake.confirm()
       return { request: request.id, status: request.status, expires_in: 120 }
     }
     if (parts[0] === 'request') {

@@ -118,6 +118,9 @@ async function real(t, env = {}, { aiSet = false } = {}) {
     port, machine: () => '', find: async () => ({ path: OWN, version: '1.0.5' }), open, isDeban: async () => true,
     listening: () => listens(port), prepare: () => prepareSecret(pairs), sleep: () => pause(100)
   })
+  // As the page does: a yes goes with the language the page shows. '' is a page that shows none.
+  const start = session.start
+  session.start = (input) => start(input?.consent ? { ...input, meetingLanguage: input.meetingLanguage ?? session.state().meetingLanguage } : input)
   t.after(async () => {
     session.stop()
     if (running()) {
@@ -229,7 +232,8 @@ const MEETING = ['id', 'state', 'reason', 'complete', 'recording_failed', 'recor
 const LINE = ['id', 'at', 'speaker', 'self', 'text', 'translation', 'lang']
 const asListed = (answer) => {
   // `fault` is said by the copy that shows no window, when something is wrong (section 13).
-  assert.deepEqual(Object.keys(answer).filter((key) => key !== 'fault').sort(), [...MEETING].sort())
+  // `title_by`, who named the meeting, came with 1.0.6; the panel does not read it yet.
+  assert.deepEqual(Object.keys(answer).filter((key) => key !== 'fault' && key !== 'title_by').sort(), [...MEETING].sort())
   for (const line of answer.lines) assert.deepEqual(Object.keys(line).sort(), [...LINE, ...(line.unsure === undefined ? [] : ['unsure'])].sort())
 }
 
@@ -445,4 +449,30 @@ test('clearing the download: not during a meeting, asked first, and the real Deb
   assert.deepEqual([asked.confirm.app, cleared.length, running()], [1, 0, true])
   await session.clear({ confirmed: true })
   assert.deepEqual([cleared.length, running(), session.state().phase, session.state().note], [1, false, 'idle', 'cleared'])
+})
+
+// Deban 1.0.6 and later: left out on an older tree, which does not say the word.
+test('the real Deban takes the meeting’s language with the start, remembers it, and says it back', { skip: !REPO }, async (t) => {
+  const { session, ask, meetings } = await real(t)
+  session.start({ language: 'zh', fresh: true })
+  await until(() => session.state().connected === true && session.state().phase === 'idle', 'connected')
+  if (!(await ask('/v1/status')).features.includes('meeting_language')) return t.skip('this Deban takes no meeting language')
+  assert.equal(typeof session.state().meetingLanguage, 'string')
+  session.start({ language: 'zh', consent: true, fresh: true, meetingLanguage: 'ja' })
+  await until(() => session.state().phase === 'meeting', `a meeting, at ${JSON.stringify(session.state())}`)
+  assert.equal(meetings(), 1)
+  assert.equal(session.state().meetingLanguage, 'ja')
+  assert.equal((await ask('/v1/status')).meeting_language, 'ja')
+  await session.act('end')
+  await until(() => session.state().phase === 'ended', 'ended')
+  // A yes that carries no language starts nothing; the page shows what was remembered, and that goes.
+  session.start({ language: 'zh', consent: true, fresh: true, meetingLanguage: '' })
+  await until(() => session.state().note === 'checkLanguage', 'the note')
+  assert.equal(meetings(), 1)
+  assert.equal(session.state().meetingLanguage, 'ja')
+  session.start({ language: 'zh', consent: true, fresh: true, meetingLanguage: session.state().meetingLanguage })
+  await until(() => session.state().phase === 'meeting', 'a second meeting')
+  assert.equal((await ask('/v1/status')).meeting_language, 'ja')
+  await session.act('end')
+  await until(() => session.state().phase === 'ended', 'ended again')
 })

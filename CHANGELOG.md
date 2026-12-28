@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+- **Pick the meeting language** on the start page: Japanese, Chinese or English. This needs Deban Meeting
+  1.0.6 or later; with an earlier desktop app, change it in that app. It can’t be changed during a meeting yet.
+- **The plugin now downloads Deban Meeting {version}.** If 0.3.0 downloaded 1.0.5 for you, the start page offers
+  to update it. The old one stays until the new one has been checked; your meetings and settings stay. A
+  desktop app you installed yourself is not replaced.
+
 ## 0.3.0
 
 **Record a meeting from Orca.** The panel records your meeting with Deban Meeting on your Mac and shows

@@ -24,7 +24,7 @@ function programs(ran) {
       const contents = join(args.at(-1), BUILDS.trial.appName, 'Contents')
       mkdirSync(contents, { recursive: true })
       writeFileSync(join(contents, 'Info.plist'),
-        `<plist><dict><key>CFBundleIdentifier</key><string>${BUILDS.trial.appId}</string><key>CFBundleShortVersionString</key><string>1.0.5</string></dict></plist>`)
+        `<plist><dict><key>CFBundleIdentifier</key><string>${BUILDS.trial.appId}</string><key>CFBundleShortVersionString</key><string>${BUILDS.trial.release.version}</string></dict></plist>`)
     }
     if (program === '/usr/bin/ditto') cpSync(args[0], args[1], { recursive: true })
     return program === '/usr/sbin/spctl' ? 'accepted\nsource=Notarized Developer ID\n' : ''
@@ -50,7 +50,7 @@ async function made(t, work) {
 test('a trial copy made with a disk image downloads it from this computer, checked like any download', async (t) => {
   const work = temporary(t)
   const x = await made(t, work)
-  assert.deepEqual(x.installer.offer(), { version: '1.0.5', bytes: x.bytes.length, modelBytes: 486_000_000, host: 'local-file.invalid' })
+  assert.deepEqual(x.installer.offer(), { version: '1.0.6', bytes: x.bytes.length, modelBytes: 486_000_000, host: 'local-file.invalid' })
   const seen = []
   await x.installer.download({ progress: (done, total) => seen.push([done, total]) })
   assert.deepEqual(seen.at(-1), [x.bytes.length, x.bytes.length])

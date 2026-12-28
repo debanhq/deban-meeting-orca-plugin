@@ -17,7 +17,7 @@ When you’re not using it, you can choose **Disconnect** in the panel’s **…
 | | |
 |---|---|
 | Your computer | A Mac with Apple silicon, macOS 15 or later. |
-| Download | About 760 MB, once, after you click in the panel: the Deban Meeting app (272 MB, from GitHub) and its speech model (486 MB, from Hugging Face). The download needs about 2.5 GB of free disk space. Recognising who is speaking is optional and adds about 89 MB. |
+| Download | About {total} MB, once, after you click in the panel: the Deban Meeting app ({app} MB, from GitHub) and its speech model (486 MB, from Hugging Face). The download needs about 2.5 GB of free disk space. Recognising who is speaking is optional and adds about 89 MB. |
 | Orca | 1.4.323 or newer, the desktop app. |
 | AI service | Optional, for the summary, decisions and to-dos: one you set up in Deban Meeting under **Settings → AI connection**. Without one you get the transcript. |
 | Price | Free. The plugin and Deban Meeting are open source. An AI service you set up runs on your own account with its provider. |
@@ -33,18 +33,20 @@ The transcript is kept in Deban Meeting on your Mac. The sound is not saved unle
 
 ### Step by step
 
-1. In Orca, open **Settings → Plugins**, choose **Add plugin**, then **From a Git URL…**, and paste
-   `https://github.com/debanhq/deban-meeting-orca-plugin` as the **Repository URL**. Choose
-   **Continue**, then **Install**, and **Install** again when Orca asks whether you trust the publisher.
-   Then review what the plugin asks for and choose **Enable plugin**.
+1. In Orca, open **Settings → Plugins** and search for **Deban Meeting**. Press **Review & install**, then
+   **Install & enable**. Orca asks whether you trust the publisher: press **Install**.
    [Why it asks for full access](#permissions-in-full).
 2. Open Orca's right sidebar and click the book icon, **Deban Meeting**. If Deban Meeting is not on your
    Mac yet, the first page is the download (step 4); otherwise press **Record**.
-3. The panel asks whether everyone agrees to being recorded. If you want a sound file too, turn on **Save
+3. The panel asks whether everyone agrees to being recorded. Pick the meeting language, **Japanese**,
+   **Chinese** or **English**: the one used last is already picked. It can’t be changed during a meeting
+   yet. With a Deban Meeting older than 1.0.6 the page says to change it in Deban Meeting. If you want a sound file too, turn on **Save
    sound**; your last choice is remembered. Press **All agreed, start** only if they all agree.
    You press it for every meeting.
 4. If you installed the Deban Meeting desktop app yourself and it is older than 1.0.5, update it first;
-   the plugin does not replace your copy. The first time, if Deban Meeting is not on your Mac, the panel
+   the plugin does not replace your copy. If plugin 0.3.0
+   downloaded Deban Meeting for you, the start page offers **Update the recorder**: the old one stays until
+   the new one has been checked, and your meetings and settings stay. The first time, if Deban Meeting is not on your Mac, the panel
    shows the size, with the source behind ⓘ. Nothing is downloaded until you press **Download**. The same
    button fetches the speech model if only that is missing. If you open Deban Meeting yourself, it
    downloads the model without asking.
@@ -103,7 +105,7 @@ Meeting you open yourself downloads the model without asking. These are the down
 
 | File | Size | From |
 |---|---|---|
-| Deban Meeting 1.0.5, the app that records | 272 MB | `github.com/debanhq/deban-meeting`, release v1.0.5 |
+| Deban Meeting {version}, the app that records | {app} MB | `github.com/debanhq/deban-meeting`, release v{version} |
 | Speech model | 486 MB | `huggingface.co` |
 | Speaker model, only if you turn on speaker recognition in Deban Meeting | about 89 MB | `huggingface.co` |
 
@@ -312,9 +314,9 @@ Deban Meeting 防不住你电脑上同一账号下的恶意程序，它们有可
 
 怎么开始：
 
-1. 要有 Orca 桌面版 1.4.323 或更新版本。在 Orca 的“设置 → 插件”里点“添加插件”，选“从 Git URL…”，填 `https://github.com/debanhq/deban-meeting-orca-plugin`，点“继续”，再点“安装”。Orca 问你是否信任发布者时，再点一次“安装”。最后看一遍它要的权限，点“启用插件”。完全访问权限的意思是，插件像普通程序一样运行，能读你的文件、联网、运行别的程序、控制 Orca。Orca 给带后台程序的插件只有这一种权限。要完全访问权限，是因为插件要下载 Deban Meeting 和语音模型，并启动它来录音。
-2. 打开右侧边栏，点书本图标。Mac 上还没有 Deban Meeting 时，第一页直接是下载（见下一步）；有的话点“录会议”。要留声音文件，打开“保存声音”，下次会记住你的选择。告诉过所有参会者会议将被录音和转写、并取得同意后，点“都同意，开始”。每场会议都要点。
-3. 第一次用要下载约 760 MB，点了“下载”才开始；只缺语音模型时也是这个按钮。自己打开 Deban Meeting 时，它不问就会下载模型。磁盘要有约 2.5 GB 可用空间。如果你自己装的 Deban Meeting 桌面版早于 1.0.5，请先更新它，插件不会替换你装的桌面版。
+1. 要有 Orca 桌面版 1.4.323 或更新版本。在 Orca 的“设置 → 插件”里搜 **Deban Meeting**，点“审核并安装”，再点“安装并启用”。Orca 问你是否信任发布者时，点“安装”。完全访问权限的意思是，插件像普通程序一样运行，能读你的文件、联网、运行别的程序、控制 Orca。Orca 给带后台程序的插件只有这一种权限。要完全访问权限，是因为插件要下载 Deban Meeting 和语音模型，并启动它来录音。
+2. 打开右侧边栏，点书本图标。Mac 上还没有 Deban Meeting 时，第一页直接是下载（见下一步）；有的话点“录会议”。开始页先选会议语言（日语、中文、英语），默认是上次用的；开会中暂时不能换；1.0.6 以前的桌面版要在 Deban Meeting 里改。要留声音文件，打开“保存声音”，下次会记住你的选择。告诉过所有参会者会议将被录音和转写、并取得同意后，点“都同意，开始”。每场会议都要点。
+3. 第一次用要下载约 {total} MB，点了“下载”才开始；只缺语音模型时也是这个按钮。自己打开 Deban Meeting 时，它不问就会下载模型。磁盘要有约 2.5 GB 可用空间。如果你自己装的 Deban Meeting 桌面版早于 1.0.5，请先更新它，插件不会替换你装的桌面版。插件 0.3.0 下载过录音程序的话，开始页会有“更新录音程序”：新的检查过了才换掉旧的，会议和设置都留着。
 4. 然后按面板提示设置：打开“电脑声音”的开关；想记下自己说的话，也打开“麦克风（可选）”。再点一次“都同意，开始”。插件下载的那份，在这台 Mac 上第一次连接时不问就连上；在面板里断开过连接，或者移除插件后重装，它会在自己的窗口里问要不要让插件连接，核对四位数字和面板上的一样，点一次“允许”；数字不一样就不要允许。你自己装的 Deban Meeting 桌面版第一次就会这样问。
 5. 开会时面板里有字幕和音量条；麦克风或电脑声音没进来时，面板会说明，并告诉你怎么办。可以点“暂停”“继续”“结束会议”。暂停时菜单栏会写明，文字记录里也会标出起止时间。
 6. 散会后在面板里看文字记录；设过 AI 服务的，还有总结、决定和待办，每条待办旁边有依据的原话和时间。点复制图标就复制全部；在待办里勾几条，就只复制勾选的待办和原话。保存了声音文件的，可以点“显示声音文件”。
@@ -350,9 +352,9 @@ Deban Meeting 防不住你電腦上同一帳號下的惡意程式，它們有可
 
 怎麼開始：
 
-1. 要有 Orca 桌面版 1.4.323 或更新版本。在 Orca 的「設定 → 外掛程式」裡按「新增外掛程式」，選「從 Git URL…」，填 `https://github.com/debanhq/deban-meeting-orca-plugin`，按「繼續」，再按「安裝」。Orca 問你是否信任發布者時，再按一次「安裝」。最後看一遍它要的權限，按「啟用外掛程式」。完整存取權限的意思是，外掛程式像一般程式一樣執行，能讀取你的檔案、連上網路、執行別的程式、控制 Orca。Orca 給有背景程式的外掛程式只有這一種權限。要完整存取權限，是因為外掛程式要下載 Deban Meeting 和語音模型，並啟動它來錄音。
-2. 打開右側邊欄，按書本圖示。Mac 上還沒有 Deban Meeting 時，第一頁直接是下載（見下一步）；有的話按「錄會議」。要留聲音檔案，打開「儲存聲音」，下次會記住你的選擇。告訴過所有與會者會議將被錄音並轉成文字、並取得同意後，按「都同意，開始」。每場會議都要按。
-3. 第一次使用要下載約 760 MB，按了「下載」才開始；只缺語音模型時也是這個按鈕。自己打開 Deban Meeting 時，它不問就會下載模型。磁碟要有約 2.5 GB 可用空間。如果你自己安裝的 Deban Meeting 桌面版早於 1.0.5，請先更新它，外掛程式不會取代你安裝的桌面版。
+1. 要有 Orca 桌面版 1.4.323 或更新版本。在 Orca 的「設定 → 外掛」裡搜尋 **Deban Meeting**，按「檢閱並安裝」，再按「安裝並啟用」。Orca 問你是否信任發布者時，按「安裝」。完整存取權限的意思是，外掛程式像一般程式一樣執行，能讀取你的檔案、連上網路、執行別的程式、控制 Orca。Orca 給有背景程式的外掛程式只有這一種權限。要完整存取權限，是因為外掛程式要下載 Deban Meeting 和語音模型，並啟動它來錄音。
+2. 打開右側邊欄，按書本圖示。Mac 上還沒有 Deban Meeting 時，第一頁直接是下載（見下一步）；有的話按「錄會議」。開始頁先選會議語言（日語、中文、英語），預設是上次用的；開會中暫時不能換；1.0.6 以前的桌面版要在 Deban Meeting 裡改。要留聲音檔案，打開「儲存聲音」，下次會記住你的選擇。告訴過所有與會者會議將被錄音並轉成文字、並取得同意後，按「都同意，開始」。每場會議都要按。
+3. 第一次使用要下載約 {total} MB，按了「下載」才開始；只缺語音模型時也是這個按鈕。自己打開 Deban Meeting 時，它不問就會下載模型。磁碟要有約 2.5 GB 可用空間。如果你自己安裝的 Deban Meeting 桌面版早於 1.0.5，請先更新它，外掛程式不會取代你安裝的桌面版。外掛程式 0.3.0 下載過錄音程式的話，開始頁會有「更新錄音程式」：新的檢查過了才換掉舊的，會議和設定都留著。
 4. 然後按面板提示設定：打開「電腦聲音」的開關；想記下自己說的話，也打開「麥克風（選用）」。再按一次「都同意，開始」。外掛程式下載的那份，在這台 Mac 上第一次連接時不問就連上；在面板裡中斷過連接，或者移除外掛程式後重新安裝，它會在自己的視窗裡問要不要讓外掛程式連接，核對四位數字和面板上的一樣，按一次「允許」；數字不一樣就不要允許。你自己安裝的 Deban Meeting 桌面版第一次就會這樣問。
 5. 開會時面板裡有字幕和音量條；麥克風或電腦聲音沒進來時，面板會說明，並告訴你怎麼辦。可以按「暫停」「繼續」「結束會議」。暫停時選單列會寫明，逐字稿裡也會標出起訖時間。
 6. 散會後在面板裡看逐字稿；設定過 AI 服務的，還有總結、決定和待辦事項，每條待辦事項旁邊有依據的原話和時間。按複製圖示就複製全部；在待辦事項裡勾幾條，就只複製勾選的待辦事項和原話。儲存了聲音檔案的，可以按「顯示聲音檔案」。
@@ -388,9 +390,9 @@ Orca の公式製品ではありません。Orca の開発元は、制作、審�
 
 始め方：
 
-1. Orca デスクトップ版 1.4.323 以降が必要です。Orca の「設定 → プラグイン」で「プラグインを追加」を押して「Git URL から…」を選び、`https://github.com/debanhq/deban-meeting-orca-plugin` を入れて「続行」、「インストール」の順に押します。発行元を信頼するか確認されたら、もう一度「インストール」を押します。最後に、求められる権限を確認してから「プラグインを有効にする」を押します。フルアクセスとは、プラグインが通常のプログラムとして動き、ファイルの読み取り、ネットワークの利用、ほかのプログラムの実行、Orca の操作ができるという意味です。バックグラウンドで動くプラグインに Orca が用意している権限は、これだけです。フルアクセスが必要なのは、Deban Meeting と音声認識モデルをダウンロードし、録音のために起動するためです。
-2. 右サイドバーの本のアイコンを押します。Mac に Deban Meeting がまだない場合は、最初の画面がダウンロードです（次の手順）。ある場合は「録音する」を押します。音声ファイルを残したい場合は「音声を保存」をオンにします。選んだ設定は次回も引き継がれます。録音と文字起こしをすることを参加者全員に伝えて同意を得たら、「全員同意、開始」を押します。会議のたびに押します。
-3. 初回は約 760 MB のダウンロードがあります。「ダウンロード」を押すまで始まりません。足りないのが音声認識モデルだけの場合も同じボタンです。Deban Meeting をご自分で開いた場合は、確認なしでモデルがダウンロードされます。ディスクには約 2.5 GB の空き容量が必要です。ご自分でインストールした Deban Meeting デスクトップ版が 1.0.5 より古い場合は、先に更新してください。プラグインがそれを置き換えることはありません。
+1. Orca デスクトップ版 1.4.323 以降が必要です。Orca の「設定 → プラグイン」で **Deban Meeting** を検索し、「確認してインストール」、「インストールして有効化」の順に押します。発行元を信頼するか確認されたら、「インストール」を押します。フルアクセスとは、プラグインが通常のプログラムとして動き、ファイルの読み取り、ネットワークの利用、ほかのプログラムの実行、Orca の操作ができるという意味です。バックグラウンドで動くプラグインに Orca が用意している権限は、これだけです。フルアクセスが必要なのは、Deban Meeting と音声認識モデルをダウンロードし、録音のために起動するためです。
+2. 右サイドバーの本のアイコンを押します。Mac に Deban Meeting がまだない場合は、最初の画面がダウンロードです（次の手順）。ある場合は「録音する」を押します。開始画面で会議の言語（日本語・中国語・英語）を選びます。前回の言語が選ばれた状態です。会議中はまだ変更できません。1.0.6 より前のデスクトップ版では Deban Meeting で変更します。音声ファイルを残したい場合は「音声を保存」をオンにします。選んだ設定は次回も引き継がれます。録音と文字起こしをすることを参加者全員に伝えて同意を得たら、「全員同意、開始」を押します。会議のたびに押します。
+3. 初回は約 {total} MB のダウンロードがあります。「ダウンロード」を押すまで始まりません。足りないのが音声認識モデルだけの場合も同じボタンです。Deban Meeting をご自分で開いた場合は、確認なしでモデルがダウンロードされます。ディスクには約 2.5 GB の空き容量が必要です。ご自分でインストールした Deban Meeting デスクトップ版が 1.0.5 より古い場合は、先に更新してください。プラグインがそれを置き換えることはありません。プラグイン 0.3.0 で録音プログラムをダウンロードした場合は、開始画面に「録音プログラムを更新」が出ます。新しいものを確認してから入れ替え、会議と設定は残ります。
 4. そのあと、パネルの案内に沿って設定します。「コンピューターの音声」をオンにします。ご自身の発言も記録する場合は、「マイク（任意）」もオンにします。もう一度「全員同意、開始」を押します。プラグインがダウンロードしたものは、この Mac で初めて接続するときは確認なしで接続します。パネルで接続を解除したあと、またはプラグインを削除して入れ直したあとは、そのウィンドウでプラグインの接続を許可するか尋ねるので、4 桁の数字がパネルと同じことを確かめて「許可」を 1 回押します。数字が違う場合は許可しないでください。ご自分でインストールした Deban Meeting デスクトップ版は、初回からこのように尋ねます。
 5. 会議中は、パネルに字幕と音量表示が出ます。マイクやコンピューターの音声が入っていない場合は、パネルがそのことと対処方法を知らせます。「一時停止」「再開」「会議を終了」を押せます。一時停止中はメニューバーにそう表示され、文字起こしには開始と終了の時刻が残ります。
 6. 会議が終わったら、パネルで文字起こしを読めます。AI サービスを設定している場合は、まとめ、決定事項、TODO も表示され、TODO には根拠となる発言と時刻が付きます。コピーのアイコンを押すと、すべてコピーします。TODO を選んだ場合は、選んだ TODO と根拠の発言をコピーします。音声ファイルを保存した場合は、「音声ファイルを表示」で確認できます。

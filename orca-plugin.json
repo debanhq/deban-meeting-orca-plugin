@@ -3,8 +3,8 @@
   "manifestVersion": 2,
   "id": "deban-meeting",
   "name": "Deban Meeting",
-  "version": "0.3.0",
-  "description": "Record meetings in Orca with live captions, then copy the transcript. With your own AI service, you also get a summary, decisions and to-dos; it gets the text during and after the meeting. Apple silicon, macOS 15+. Downloads about 760 MB once. Not an official Orca product.",
+  "version": "0.3.1",
+  "description": "Record meetings in Orca with live captions, then copy the transcript. With your own AI service, you also get a summary, decisions and to-dos; it gets the text during and after the meeting. Apple silicon, macOS 15+. Downloads about {total} MB once. Not an official Orca product.",
   "author": {
     "name": "Deban",
     "url": "https://deban.app"
@@ -29,13 +29,13 @@
     },
     {
       "path": "docs/listing/3-start.png",
-      "alt": "The start page: a question whether everyone agrees, a switch for saving the sound, and the start button",
+      "alt": "The start page: whether everyone agrees, three buttons for the meeting language, a switch for saving the sound, and the start button",
       "caption": "Everyone agrees first. Then you start."
     },
     {
       "path": "docs/listing/4-download.png",
       "alt": "The first-use page: the recorder, its size and a download button",
-      "caption": "One download, about 760 MB."
+      "caption": "One download, about {total} MB."
     }
   ],
   "engines": {

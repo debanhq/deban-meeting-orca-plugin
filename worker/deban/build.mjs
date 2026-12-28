@@ -25,10 +25,10 @@ const RELEASE = Object.freeze({
   // The one release this version of the plugin downloads. Its size and checksum are filled in
   // once it is published; until then nothing is offered for download.
   release: Object.freeze({
-    version: '1.0.5',
-    url: 'https://github.com/debanhq/deban-meeting/releases/download/v1.0.5/Deban-1.0.5-macos-arm64.dmg',
-    size: 271731938,
-    sha256: '36a22b54f1372177685a85fe5cf3f55950513b13146f259c335afa6da98804c8'
+    version: '1.0.6',
+    url: 'https://github.com/debanhq/deban-meeting/releases/download/v1.0.6/Deban-1.0.6-macos-arm64.dmg',
+    size: null,
+    sha256: null
   }),
   // What that release's first start downloads by itself, for the person to know before.
   modelBytes: 486_000_000,

@@ -1445,3 +1445,21 @@ test('clearing during a paused meeting is not refused as recording', async (cont
   await until(() => x.session.state().meeting?.state === 'paused', 'paused')
   await assert.rejects(x.session.clear(), { code: 'busy' })
 })
+
+test('a language picked on the page is not sent once the page shows none: the next yes records', async (context) => {
+  const x = await plugin(context)
+  const { fake, page, at, kept } = x
+  // Kept from a Deban that took a language; the one there now does not.
+  kept.set('language', { takes: true, language: 'ja' })
+  page.open()
+  await until(() => at('tongue-zh'), 'the three buttons, as last heard')
+  at('tongue-zh').onclick()
+  await at('live-consent').onclick()
+  await until(() => fake.asking(), 'the pairing question')
+  fake.approve()
+  await until(() => at('start-language-app') && !at('tongue-zh') && at('live-consent'), 'no buttons, the line that opens the app')
+  assert.ok(!fake.requests.includes('POST /v1/meeting/start'))
+  await at('live-consent').onclick()
+  await until(() => at('live-pause'), 'a meeting, on the next yes')
+  assert.equal(fake.state.startLanguage, null)
+})

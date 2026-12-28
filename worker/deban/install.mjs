@@ -16,7 +16,7 @@ import { appPlaces, findApp, REQUIREMENT, supportFolder } from './machine.mjs'
 export const NEEDED_BYTES = 2_500_000_000
 const MAX_HOPS = 5
 // Passing names of this module's own, left over only where a download was cut off.
-const LEFTOVER = /^\.(download|mount|staging)-[0-9a-f]{16}(\.dmg)?$/
+const LEFTOVER = /^\.(download|mount|staging|old)-[0-9a-f]{16}(\.dmg)?$/
 // Deban's models, inside its models folder, and the files each is made of (its app/models.py): the
 // speech model, and the one that tells voices apart, fetched only for those who agreed to that.
 // Only these names are ever removed, never a folder with anything else in it.
@@ -184,6 +184,12 @@ export function createInstaller({
       if (!LEFTOVER.test(name)) continue
       const target = path.join(root, name)
       if (name.startsWith('.mount-')) await detach(target)
+      // Cut off while one app was taking another's place: with none in place, the old one goes back.
+      if (name.startsWith('.old-') && !(await exists(app))) {
+        await mkdir(home, { recursive: true, mode: 0o700 }).catch(() => {})
+        await rename(target, app).catch(() => {})
+        continue
+      }
       await rm(target, { recursive: true, force: true }).catch(() => {})
     }
   }
@@ -321,7 +327,9 @@ export function createInstaller({
     /** The downloaded copy's own path, to tell it from the person's own. */
     path: app,
 
-    async download({ signal, progress = () => {} } = {}) {
+    // `before` runs once the new app is checked and before it takes the old one's place: thrown
+    // from there, nothing is changed.
+    async download({ signal, progress = () => {}, before } = {}) {
       if (!release.size || !release.sha256) throw new DebanError('unavailable')
       await mkdir(root, { recursive: true, mode: 0o700 })
       await sweep()
@@ -348,9 +356,20 @@ export function createInstaller({
         }
         await checked(copy)
         if (signal?.aborted) throw new DebanError('aborted')
+        await before?.()
+        if (signal?.aborted) throw new DebanError('aborted')
         await mkdir(home, { recursive: true, mode: 0o700 })
-        await rm(app, { recursive: true, force: true })
-        await rename(copy, app)
+        // The one in place is set aside, not removed, until the new one is there.
+        const old = path.join(root, `.old-${tag()}`)
+        const had = await exists(app)
+        if (had) await rename(app, old)
+        try {
+          await rename(copy, app)
+        } catch (error) {
+          if (had) await rename(old, app)
+          throw error
+        }
+        await rm(old, { recursive: true, force: true }).catch(() => {})
         await noteModels().catch(() => {}) // not written down, they are taken as shared
         return app
       } finally {

@@ -25,19 +25,20 @@ export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** `installed`: a Deban is there already. `ai`: an AI service was set up in it. */
 export async function begin({ installed = true, width = 350, locale = 'en-US' } = {}) {
+  // `version`: of the Deban that is there; `offered`: of the one the plugin would download.
   const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null
   if (shots) mkdirSync(shots, { recursive: true })
   const work = mkdtempSync(join(tmpdir(), 'panel-page-'))
   const folder = join(work, 'pair')
   const fake = await startFakeDeban({ pairFolder: folder })
   const own = '/downloaded/Deban.app'
-  const world = { installed, up: false, ai: false, progress: null, finish: null, opened: [], shown: [] }
+  const world = { installed, version: '1.0.5', offered: '1.0.5', running: false, up: false, ai: false, progress: null, finish: null, opened: [], shown: [] }
   const quick = (ms) => new Promise((resolve) => setTimeout(resolve, Math.min(ms, 50)))
   const host = await startHost({
     recording: {
       port: fake.port,
       machine: () => '',
-      find: async () => (world.installed ? { path: own, version: '1.0.5' } : null),
+      find: async () => (world.installed ? { path: own, version: world.version } : null),
       listening: async () => world.up,
       open: async (path, pairName) => {
         world.up = true
@@ -56,21 +57,23 @@ export async function begin({ installed = true, width = 350, locale = 'en-US' } 
       },
       installer: {
         path: own,
-        offer: () => ({ version: '1.0.5', bytes: 271_731_938, modelBytes: 486_000_000, host: 'github.com' }),
+        offer: () => ({ version: world.offered, bytes: 271_731_938, modelBytes: 486_000_000, host: 'github.com' }),
         present: async () => world.installed,
-        running: async () => false,
+        running: async () => world.running,
         processes: async () => [],
         openedByPerson: async () => null,
         unwritten: async () => null,
         sizes: async () => ({ appBytes: 312e6, modelBytes: 486e6, models: true }),
         clear: async () => ({ removedModels: false }),
         // Held until the test lets it finish.
-        download: ({ progress }) =>
-          new Promise((resolve) => {
+        download: ({ progress, before }) =>
+          new Promise((resolve, reject) => {
             world.progress = progress
             world.finish = () => {
-              world.installed = true
-              resolve()
+              Promise.resolve(before?.()).then(() => {
+                Object.assign(world, { installed: true, version: world.offered })
+                resolve()
+              }, reject)
             }
           })
       }

@@ -2,7 +2,7 @@
 // everything the panel says and logs nothing about a meeting. It writes no file of a meeting and
 // starts no agent.
 import { createMeetings } from './meetings.mjs'
-import { createSession } from './deban/session.mjs'
+import { createSession, MEETING_LANGUAGES } from './deban/session.mjs'
 
 const LANGUAGES = ['en', 'zh', 'zh-Hant', 'ja']
 
@@ -37,7 +37,8 @@ export function recordHandlers(session, { host, meetings = host && createMeeting
 
     'record.start': async (input) => {
       const saves = typeof input?.saves === 'boolean' ? input.saves : undefined
-      session.start({ language: language(input), fresh: input?.fresh === true, consent: input?.consent === true, saves, load: loadOf(input) })
+      const meetingLanguage = MEETING_LANGUAGES.includes(input?.meetingLanguage) ? input.meetingLanguage : undefined
+      session.start({ language: language(input), fresh: input?.fresh === true, consent: input?.consent === true, saves, meetingLanguage, load: loadOf(input) })
       return session.state({ language: language(input) })
     },
 
