@@ -305,7 +305,7 @@ test('the trial copy works with the trial Deban alone, under its own id', async 
   for (const named of [manifest.icon, manifest.cover.path, manifest.main, ...manifest.contributes.panels.map((panel) => panel.entry)]) {
     assert.ok(existsSync(join(out, named)), named)
   }
-  assert.equal(manifest.version, '0.4.0-trial.1')
+  assert.equal(manifest.version, '0.4.1-trial.1')
   // Nor does the panel say where to get an app: the trial one is not to be had there.
   const released = readFileSync(new URL('../../panel/index.html', import.meta.url), 'utf8')
   const made = readFileSync(join(out, 'panel', 'index.html'), 'utf8')

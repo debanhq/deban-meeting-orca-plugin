@@ -15,8 +15,8 @@ import { buildPanel } from './build.mjs'
 // What Orca needs of the plugin, and no more. The listing pictures are among them: the manifest names
 // them, and Orca installs nothing whose named files are not all there.
 const PARTS = ['orca-plugin.json', 'worker', 'panel', 'icons', 'docs/listing', 'LICENSE']
-// A version nobody can take for a released one. It comes before the 0.4.0 it is a trial of.
-export const TRIAL_VERSION = '0.4.0-trial.1'
+// A version nobody can take for a released one. It comes before the 0.4.1 it is a trial of.
+export const TRIAL_VERSION = '0.4.1-trial.1'
 
 export function makeTrial(out, { name, from } = {}) {
   const root = fileURLToPath(new URL('../', import.meta.url))

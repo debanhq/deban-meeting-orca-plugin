@@ -345,6 +345,12 @@ export async function startFakeDeban({ pairFolder, port = 0 } = {}) {
     set(changes, id = state.current) {
       Object.assign(meetings.get(id), changes)
     },
+    /** Deleted in Deban's window. What is returned brings it back, as from the trash there. */
+    erase(id) {
+      const meeting = meetings.get(id)
+      meetings.delete(id)
+      return () => meetings.set(id, meeting)
+    },
     drop(id) {
       const meeting = meetings.get(state.current)
       meeting.lines = meeting.lines.filter((line) => line.id !== id)

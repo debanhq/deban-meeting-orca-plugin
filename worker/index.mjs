@@ -94,8 +94,21 @@ export function recordHandlers(session, { host, meetings = host && createMeeting
       }]))
       // Read one by one only where the list did not say: an app of the person's own lists none.
       const said = await session.titles(noted.map((entry) => entry.id).filter((id) => !theirs.has(id)))
-      const listed = noted.map((entry) => ({ ...theirs.get(entry.id), ...entry, ...said.get(entry.id) }))
-      const mine = new Set(listed.map((entry) => entry.id))
+      // A meeting deleted in Deban is not shown. "Not found" alone does not say deleted: it is also the
+      // answer for one of an earlier connection. Only the downloaded copy lists its earlier meetings,
+      // whatever the connection, so one it has listed and now has not is deleted. Any other stays. The
+      // number stays noted: a deleted meeting can be brought back in Deban.
+      const copyAnswers = past?.live === true && !past.elsewhere
+      const listed = []
+      for (const { copy: wasListed, gone: wasGone, ...entry } of noted) {
+        let [copy, gone] = [wasListed === true, wasGone === true]
+        if (copyAnswers && theirs.has(entry.id)) [copy, gone] = [true, false]
+        else if (said.has(entry.id)) gone = false
+        else if (said.notFound?.has(entry.id)) gone = copyAnswers && copy
+        if (copy !== (wasListed === true) || gone !== (wasGone === true)) await meetings.mark(entry.id, { copy, gone }).catch(() => {})
+        if (!gone) listed.push({ ...theirs.get(entry.id), ...entry, ...said.get(entry.id) })
+      }
+      const mine = new Set(noted.map((entry) => entry.id))
       const older = [...theirs.values()].filter((each) => !mine.has(each.id))
       // The newest hundred, which is what the calendar is drawn from.
       const all = (older.length ? [...listed, ...older].sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0)) : listed).slice(0, LISTED)

@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "deban-meeting",
   "name": "Deban Meeting",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Record meetings in Orca with live captions, then copy the transcript. With your own AI service: meeting notes, decisions, to-dos; it gets the text during and after meetings. Apple silicon, macOS 15+. Downloads about 760 MB once. Not an official Orca product. 会议录音，实时字幕。會議錄音，即時字幕。会議の録音と文字起こし、AIで議事録も。",
   "author": {
     "name": "Deban",

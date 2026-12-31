@@ -347,6 +347,68 @@ test('the recent meetings carry their titles, read from Deban and never kept, an
   assert.deepEqual([away.title, away.lineCount], [undefined, 2])
 })
 
+// A meeting of ours that has ended, in a Deban that lists its earlier meetings.
+async function ended(t, { own = true } = {}) {
+  const x = await withSetup(t, SET(), { own })
+  x.fake.state.features = ['consent', 'disconnect', 'setup', 'past_meetings']
+  x.session.start({ language: 'zh', fresh: true, consent: true })
+  if (!own) {
+    await until(() => x.fake.asking(), 'the card')
+    x.fake.approve()
+  }
+  await until(() => x.session.state().phase === 'meeting', `the meeting, at ${x.session.state().phase}`)
+  const { id } = x.session.state().meeting
+  x.fake.say('A', 'one')
+  x.fake.end()
+  await until(() => x.session.state().phase === 'ended', 'ended')
+  // What the downloaded copy lists; an installed Deban lists none.
+  const list = (...ids) => (x.fake.state.past = own ? { available: true, meetings: ids.map((each) => ({ id: each })), more: false } : null)
+  const shown = async () => (await x.meetings()).map((each) => each.id)
+  const noted = () => x.stored.get('meetings').map((each) => each.id)
+  return { ...x, id, list, shown, noted }
+}
+
+test('a meeting deleted in the downloaded copy leaves the list, and comes back when brought back there', async (t) => {
+  const x = await ended(t)
+  x.list(x.id)
+  assert.deepEqual(await x.shown(), [x.id])
+  const bringBack = x.fake.erase(x.id)
+  x.list()
+  assert.deepEqual(await x.shown(), [])
+  assert.deepEqual(x.noted(), [x.id])
+  // With the recorder gone by itself nothing is asked, and what was last said holds.
+  x.quit()
+  assert.deepEqual(await x.shown(), [])
+  x.session.start({ language: 'zh' })
+  await until(() => x.opened.length === 2, 'opened again')
+  bringBack()
+  x.list(x.id)
+  await until(async () => (await x.shown())[0] === x.id, 'listed again')
+})
+
+test('what the panel is given of a meeting says nothing of these notes', async (t) => {
+  const x = await ended(t)
+  x.list(x.id)
+  const [first] = await x.meetings()
+  const [again] = await x.meetings()
+  for (const meeting of [first, again]) assert.deepEqual(['copy', 'gone'].filter((key) => key in meeting), [])
+})
+
+test('not found, of a meeting the copy never listed, is not taken for deleted', async (t) => {
+  const x = await ended(t)
+  // As of one recorded in an installed Deban before, under an earlier connection.
+  x.fake.erase(x.id)
+  x.list()
+  assert.deepEqual(await x.shown(), [x.id])
+})
+
+test('an installed Deban gives the same answer for an earlier connection’s meeting, so it stays', async (t) => {
+  const x = await ended(t, { own: false })
+  assert.deepEqual(await x.shown(), [x.id])
+  x.fake.erase(x.id)
+  assert.deepEqual(await x.shown(), [x.id])
+})
+
 // The downloaded copy running: what it takes to end it, and what it says of itself.
 async function running(t, { holding = null, quittable = true, meeting = false, command = `${OWN}/Contents/MacOS/Deban --orca` } = {}) {
   const x = await withSetup(t, SET())

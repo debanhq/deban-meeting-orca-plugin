@@ -1757,16 +1757,18 @@ export function createSession(host, system = {}) {
       if (!call || !keyKept) return known
       // Left alone, or gone by itself since: not asked, which is not the same as having no title.
       if (resting() || !(await listening())) return Object.assign(known, { unread: true })
+      const notFound = new Set()
       for (const id of ids) {
         try {
           // Past every line: what is asked for is what is said about the meeting.
           const page = await call('GET', `/v1/meeting/${id}?after=999999999`)
           known.set(id, { ...(page.title ? { title: page.title } : {}), ...(typeof page.title_by === 'string' ? { titleBy: page.title_by } : {}), ...(Number.isFinite(page.started_at) ? { startedAt: page.started_at } : {}), ...(Number.isFinite(page.duration) ? { duration: page.duration } : {}), lineCount: page.line_count })
-        } catch {
-          // Deleted in Deban, or of an earlier connection: listed by its time, as before.
+        } catch (error) {
+          // Deleted in Deban, or of an earlier connection. Deban gives the same answer for both.
+          if (error.code === 'not_found') notFound.add(id)
         }
       }
-      return known
+      return Object.assign(known, { notFound })
     },
 
     /** The two sound levels and what to say of them, over the connection there is. Opens nothing. */
