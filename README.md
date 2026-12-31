@@ -35,7 +35,7 @@ The AI service gives you the summary, decisions, to-dos and translation. They ca
 
 | What | Size | From |
 |---|---|---|
-| Deban Meeting 1.0.6, the recorder | 272 MB | github.com/debanhq/deban-meeting |
+| Deban Meeting 1.0.7, the recorder | 272 MB | github.com/debanhq/deban-meeting |
 | Speech model | 486 MB | huggingface.co |
 | Speaker model, only if you turn on speaker recognition in Deban Meeting | about 89 MB | huggingface.co |
 
@@ -89,7 +89,7 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 
 | 什么 | 大小 | 来自 |
 |---|---|---|
-| 录音程序 Deban Meeting 1.0.6 | 272 MB | github.com/debanhq/deban-meeting |
+| 录音程序 Deban Meeting 1.0.7 | 272 MB | github.com/debanhq/deban-meeting |
 | 语音模型 | 486 MB | huggingface.co |
 | 认人的模型，在 Deban Meeting 里打开认人功能才下载 | 约 89 MB | huggingface.co |
 
@@ -143,7 +143,7 @@ Before you remove the plugin, choose **… → Delete the recorder**. Your meeti
 
 | 什麼 | 大小 | 來自 |
 |---|---|---|
-| 錄音程式 Deban Meeting 1.0.6 | 272 MB | github.com/debanhq/deban-meeting |
+| 錄音程式 Deban Meeting 1.0.7 | 272 MB | github.com/debanhq/deban-meeting |
 | 語音辨識模型 | 486 MB | huggingface.co |
 | 辨識說話者的模型，在 Deban Meeting 裡開啟說話者辨識才下載 | 約 89 MB | huggingface.co |
 
@@ -197,7 +197,7 @@ Orca の公式製品ではありません。AI エージェントのチームが
 
 | 内容 | サイズ | 入手先 |
 |---|---|---|
-| 録音プログラム Deban Meeting 1.0.6 | 272 MB | github.com/debanhq/deban-meeting |
+| 録音プログラム Deban Meeting 1.0.7 | 272 MB | github.com/debanhq/deban-meeting |
 | 音声認識モデル | 486 MB | huggingface.co |
 | 話者認識モデル。Deban Meeting で話者認識をオンにした場合だけ | 約 89 MB | huggingface.co |
 

@@ -102,12 +102,12 @@ Deban Meeting have no tracking.
 
 ## Letting agents look up meetings
 
-Off until you turn it on. It is the same switch as in Deban Meeting’s settings, and it works on the same
-meetings. In the panel: **… → Let agents look up meetings**. With the Deban Meeting the plugin downloaded,
-version 1.0.7 or later, the switch is there, with a button that copies the command for Claude Code, Codex
-or Orca; you paste and run it yourself. With an earlier version, or a desktop app you installed yourself,
-the panel opens Deban Meeting, where the switch is in the settings. The plugin runs no command and connects
-no agent.
+Off until you turn it on. Mac only. The switch is **Let agents look up meetings** in Deban Meeting’s
+settings, and it works on the same meetings. From the panel: **… → Let agents look up meetings → Set it up in
+Deban Meeting**. In the window that opens, go to Settings, turn the switch on and press the button for Claude
+Code, Codex or Orca. It copies a command, which you paste and run yourself. A Deban Meeting older than 1.0.6
+has no such switch: update it first (for the one the plugin downloaded, **Update the recorder** on the start
+page). The plugin runs no command and connects no agent.
 
 **One exception to “the plugin sends your meeting to no one”:** with the switch on and an agent connected,
 that agent can look up the text of all your meetings, not only the ones the panel lists: those you record in
@@ -138,7 +138,7 @@ Meeting you open yourself downloads the model without asking. These are the down
 
 | File | Size | From |
 |---|---|---|
-| Deban Meeting 1.0.6, the app that records | 272 MB | `github.com/debanhq/deban-meeting`, release v1.0.6 |
+| Deban Meeting 1.0.7, the app that records | 272 MB | `github.com/debanhq/deban-meeting`, release v1.0.7 |
 | Speech model | 486 MB | `huggingface.co` |
 | Speaker model, only if you turn on speaker recognition in Deban Meeting | about 89 MB | `huggingface.co` |
 
@@ -343,7 +343,7 @@ a GitHub-hosted Mac.
 
 文字记录留在这台 Mac 上的 Deban Meeting 里。声音默认不保存，要留就打开“保存声音”。没设置 AI 服务的话，插件和 Deban Meeting 不会把会议文字发到任何地方；设置了并同意使用的话，开会中就会把会议文字发给那家服务商，散会后再发一次。
 
-**允许 agent 查会议。** 默认关闭，和 Deban Meeting 设置里是同一个开关、同一份会议。在面板里：“… → 允许 agent 查会议”。用插件下载的、1.0.7 或更新版本的 Deban Meeting 时，开关就在这一页，还有把命令复制给 Claude Code、Codex、Orca 的按钮，命令由你自己粘贴运行；更早的版本或你自己装的桌面版，面板会打开 Deban Meeting，到它的设置里开。插件不运行任何命令，也不替你接 agent。
+**允许 agent 查会议。** 默认关闭，仅 Mac。开关是 Deban Meeting 设置里的“允许 agent 查会议”，对的是同一份会议。从面板过去：“… → 允许 agent 查会议 → 打开 Deban Meeting 去设置”。在打开的窗口里进“设置”，打开开关，再按 Claude Code、Codex 或 Orca 的按钮，命令会复制下来，由你自己粘贴运行。1.0.6 以前的 Deban Meeting 没有这个开关，要先更新（插件下载的那份，在开始页点“更新录音程序”）。插件不运行任何命令，也不替你接 agent。
 
 **例外：** 开了这个开关并接上 agent 后，它能查到全部会议的文字，不只是面板列出的那些，你在 Deban Meeting 里自己录的也能查到；已删除的和正在录的除外。它查到的文字会发给它的服务商，之后按对方的条款处理。声音和声纹不会给它。开之前请知道：
 
@@ -393,7 +393,7 @@ Deban Meeting 防不住你电脑上同一账号下的恶意程序，它们有可
 
 逐字稿留在這台 Mac 上的 Deban Meeting 裡。聲音預設不儲存，要留就打開「儲存聲音」。沒設定 AI 服務的話，外掛程式和 Deban Meeting 不會把會議文字傳送到任何地方；設定了並同意使用的話，開會中就會把會議文字傳送給那家服務供應商，散會後再傳送一次。
 
-**允許 agent 查會議。** 預設關閉，和 Deban Meeting 設定裡是同一個開關、同一份會議。在面板裡：「… → 允許 agent 查會議」。用外掛程式下載的、1.0.7 或更新版本的 Deban Meeting 時，開關就在這一頁，還有把指令複製給 Claude Code、Codex、Orca 的按鈕，指令由你自己貼上執行；更早的版本或你自己安裝的桌面版，面板會打開 Deban Meeting，到它的設定裡開。外掛程式不執行任何指令，也不替你接 agent。
+**允許 agent 查會議。** 預設關閉，僅 Mac。開關是 Deban Meeting 設定裡的「允許 agent 查會議」，對的是同一份會議。從面板過去：「… → 允許 agent 查會議 → 打開 Deban Meeting 去設定」。在打開的視窗裡進「設定」，打開開關，再按 Claude Code、Codex 或 Orca 的按鈕，指令會複製下來，由你自己貼上執行。1.0.6 以前的 Deban Meeting 沒有這個開關，要先更新（外掛程式下載的那份，在開始頁按「更新錄音程式」）。外掛程式不執行任何指令，也不替你接 agent。
 
 **例外：** 開了這個開關並接上 agent 後，它能查到全部會議的文字，不只是面板列出的那些，你在 Deban Meeting 裡自己錄的也能查到；已刪除的和正在錄的除外。它查到的文字會傳送給它的服務供應商，之後依對方的條款處理。聲音和聲紋不會給它。開之前請留意：
 
@@ -443,7 +443,7 @@ Orca で会議を録音。字幕を見ながら進め、終わったら必要な
 
 文字起こしは、この Mac の Deban Meeting に残ります。音声は、「音声を保存」をオンにしない限り保存しません。AI サービスを設定していなければ、プラグインと Deban Meeting が会議の文字起こしを外部に送信することはありません。設定して利用に同意している場合は、会議中にその AI 事業者へ送信され、終了後にもう一度送信されます。
 
-**エージェントに会議の検索を許可する。** 初期状態はオフです。Deban Meeting の設定にあるものと同じスイッチで、同じ会議が対象です。パネルでは「… → エージェントに会議の検索を許可」を開きます。プラグインがダウンロードした Deban Meeting 1.0.7 以降では、このページにスイッチと、Claude Code、Codex、Orca 用のコマンドをコピーするボタンがあります。コマンドはご自身で貼り付けて実行します。それより前のバージョンや、ご自分でインストールしたデスクトップ版では、パネルから Deban Meeting を開き、その設定でオンにします。プラグインはコマンドを実行せず、エージェントの接続もしません。
+**エージェントに会議の検索を許可する。** 初期状態はオフで、Mac のみです。スイッチは Deban Meeting の設定にある「エージェントに会議の検索を許可」で、同じ会議が対象です。パネルからは「… → エージェントに会議の検索を許可 → Deban Meeting で設定する」と進みます。開いたウィンドウの「設定」でスイッチをオンにし、Claude Code、Codex、Orca のいずれかのボタンを押すと、コマンドがコピーされます。コマンドはご自身で貼り付けて実行します。1.0.6 より前の Deban Meeting にはこのスイッチがないので、先に更新してください（プラグインがダウンロードしたものは、開始画面の「録音プログラムを更新」）。プラグインはコマンドを実行せず、エージェントの接続もしません。
 
 **例外：** スイッチをオンにしてエージェントを接続すると、エージェントはすべての会議の文字を検索できます。パネルに表示される会議だけでなく、Deban Meeting で録音した会議も対象です。削除した会議と録音中の会議は除きます。検索で取得した文字は、そのエージェントの提供元に送信され、その後は提供元の規約に従って扱われます。音声と声紋は渡しません。オンにする前に：
 
