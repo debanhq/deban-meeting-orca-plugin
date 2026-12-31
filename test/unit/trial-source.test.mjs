@@ -50,7 +50,7 @@ async function made(t, work) {
 test('a trial copy made with a disk image downloads it from this computer, checked like any download', async (t) => {
   const work = temporary(t)
   const x = await made(t, work)
-  assert.deepEqual(x.installer.offer(), { version: '1.0.6', bytes: x.bytes.length, modelBytes: 486_000_000, host: 'local-file.invalid' })
+  assert.deepEqual(x.installer.offer(), { version: '1.0.7', bytes: x.bytes.length, modelBytes: 486_000_000, host: 'local-file.invalid' })
   const seen = []
   await x.installer.download({ progress: (done, total) => seen.push([done, total]) })
   assert.deepEqual(seen.at(-1), [x.bytes.length, x.bytes.length])
